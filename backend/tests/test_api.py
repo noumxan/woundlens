@@ -152,4 +152,4 @@ def test_lab_does_not_store_the_photo(client, auth, shoot):
     r = client.post("/api/lab/analyse", headers=auth(), files={"photo": ("a.jpg", jpeg(shoot().image))}).json()
     assert r["quality"]["grade"] == "A"
     assert client.get("/api/patients", headers=auth()).json() == []
-    assert set(client.get("/api/models").json()) == {"seg", "tissue", "quality", "phantom", "certainty"}
+    assert set(client.get("/api/models").json()) == {"seg", "tap", "tissue", "quality", "phantom", "certainty"}
