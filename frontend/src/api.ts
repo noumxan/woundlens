@@ -35,7 +35,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown;
   }
   if (r.status === 401 && token && !/^\/auth\/(login|demo)/.test(path)) {
     signOut()
-    location.hash = '#/login'
+    if (!location.hash.startsWith('#/test')) location.hash = '#/login'
   }
   if (!r.ok) {
     const d = (await r.json().catch(() => null))?.detail
@@ -55,6 +55,8 @@ export const signIn = async (email: string, password: string) =>
 /** Opens a private workspace of fictional patients. It deletes itself after a day. */
 export const startDemo = async (role: User['role'] = 'nurse') =>
   keep(await api<SignedIn>(`/auth/demo?role=${role}`, { method: 'POST' }))
+
+export const signedIn = () => !!token
 
 export let inDemo = false
 

@@ -67,13 +67,14 @@ def make_scene(
     slough: float = 0.25,
     texture_seed: int | None = None,
     size_mm=(170, 130),
+    aspect: float = 1.35,
 ) -> Scene:
     rng = np.random.default_rng(seed if texture_seed is None else texture_seed)
     w, h = size_mm[0] * PX, size_mm[1] * PX
     img = np.empty((h, w, 3), np.float32)
     img[:] = TONES[tone]
     img *= (1 + 0.045 * _noise((h, w), rng, (260, 90, 14, 3), (1, 0.6, 0.25, 0.25)))[..., None]
-    outline = blob(area_cm2, seed)
+    outline = blob(area_cm2, seed, aspect)
     centre = np.array([size_mm[0] * 0.42, size_mm[1] * 0.5])
     wound_mm = outline + centre
     pts = np.round(wound_mm * PX * 16).astype(np.int32)

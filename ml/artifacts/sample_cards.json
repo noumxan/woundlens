@@ -1,0 +1,61 @@
+{
+ "what": "simulated photos of rendered cards, one tap each",
+ "views_per_card": 12,
+ "wounds": {
+  "photos": 120,
+  "found": 120,
+  "area_error": {
+   "n": 120,
+   "mean_abs_pct": 3.9,
+   "mean_pct": 3.6
+  },
+  "area_error_worst": 11.8,
+  "by_skin": {
+   "light": {
+    "n": 24,
+    "mean_abs_pct": 0.7,
+    "mean_pct": 0.2
+   },
+   "medium": {
+    "n": 24,
+    "mean_abs_pct": 4.2,
+    "mean_pct": 4.0
+   },
+   "tan": {
+    "n": 24,
+    "mean_abs_pct": 2.4,
+    "mean_pct": 1.5
+   },
+   "dark": {
+    "n": 24,
+    "mean_abs_pct": 5.1,
+    "mean_pct": 5.1
+   },
+   "deep": {
+    "n": 24,
+    "mean_abs_pct": 7.3,
+    "mean_pct": 7.3
+   }
+  }
+ },
+ "tricks": {
+  "11": {
+   "photos": 12,
+   "kind": "Healed scar",
+   "outlined": 0,
+   "outlined_and_sure": 0
+  },
+  "12": {
+   "photos": 12,
+   "kind": "Healed scar",
+   "outlined": 0,
+   "outlined_and_sure": 0
+  },
+  "13": {
+   "photos": 12,
+   "kind": "Bruise",
+   "outlined": 0,
+   "outlined_and_sure": 0
+  }
+ }
+}

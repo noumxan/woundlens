@@ -6,6 +6,7 @@ import { MotionConfig } from 'motion/react'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { DEMO } from './api'
 import Landing from './pages/Landing'
 import { Shell } from './ui/Shell'
 
@@ -17,6 +18,8 @@ const Audit = lazy(() => import('./pages/Audit'))
 const Login = lazy(() => import('./pages/Login'))
 const Try = lazy(() => import('./pages/Try'))
 const Study = lazy(() => import('./pages/Study'))
+const Test = lazy(() => import('./pages/Test'))
+const Cards = lazy(() => import('./pages/Cards'))
 const Glass = lazy(() => import('./pages/Glass'))
 
 // inside an embedded preview the address bar is not ours, so keep the route in memory
@@ -32,6 +35,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/login" element={<Login />} />
             <Route path="/try" element={<Try />} />
             <Route path="/study" element={<Study />} />
+            <Route path="/test" element={<Test />} />
+            <Route path="/cards" element={<Cards />} />
             <Route path="/glass" element={<Glass />} />
             <Route path="/visit/:id" element={<Visit />} />
             <Route element={<Shell />}>
@@ -47,3 +52,6 @@ createRoot(document.getElementById('root')!).render(
     </MotionConfig>
   </StrictMode>,
 )
+
+// lets the app open from the home screen, even with a weak signal
+if (import.meta.env.PROD && !DEMO && window.self === window.top) navigator.serviceWorker?.register('sw.js').catch(() => {})

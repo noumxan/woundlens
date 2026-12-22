@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "kind": "wound",
+    "area": 4.0,
+    "skin": "light"
+  },
+  {
+    "id": 2,
+    "kind": "wound",
+    "area": 9.0,
+    "skin": "deep"
+  },
+  {
+    "id": 3,
+    "kind": "wound",
+    "area": 2.0,
+    "skin": "medium"
+  },
+  {
+    "id": 4,
+    "kind": "wound",
+    "area": 12.0,
+    "skin": "tan"
+  },
+  {
+    "id": 5,
+    "kind": "wound",
+    "area": 6.0,
+    "skin": "dark"
+  },
+  {
+    "id": 6,
+    "kind": "wound",
+    "area": 3.0,
+    "skin": "tan"
+  },
+  {
+    "id": 7,
+    "kind": "wound",
+    "area": 15.0,
+    "skin": "light"
+  },
+  {
+    "id": 8,
+    "kind": "wound",
+    "area": 5.0,
+    "skin": "deep"
+  },
+  {
+    "id": 9,
+    "kind": "wound",
+    "area": 7.0,
+    "skin": "medium"
+  },
+  {
+    "id": 10,
+    "kind": "wound",
+    "area": 10.0,
+    "skin": "dark"
+  },
+  {
+    "id": 11,
+    "kind": "Healed scar",
+    "area": 0,
+    "skin": "medium"
+  },
+  {
+    "id": 12,
+    "kind": "Healed scar",
+    "area": 0,
+    "skin": "dark"
+  },
+  {
+    "id": 13,
+    "kind": "Bruise",
+    "area": 0,
+    "skin": "light"
+  }
+]

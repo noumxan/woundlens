@@ -1285,13 +1285,92 @@
      "lab"
     ],
     "summary": "Analyse",
-    "description": "Runs the pipeline on a photo without storing it.",
+    "description": "Runs the pipeline on a photo without storing it. With a tap (x, y), outlines and measures what is under it.",
     "operationId": "analyse_api_lab_analyse_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "x",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X"
+      }
+     },
+     {
+      "name": "y",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Y"
+      }
+     }
+    ],
     "requestBody": {
+     "required": true,
      "content": {
       "multipart/form-data": {
        "schema": {
         "$ref": "#/components/schemas/Body_analyse_api_lab_analyse_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/lab/area": {
+   "post": {
+    "tags": [
+     "lab"
+    ],
+    "summary": "Lab Area",
+    "description": "Measures an outline that was corrected by hand. Nothing is stored.",
+    "operationId": "lab_area_api_lab_area_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AreaIn"
        }
       }
      },
@@ -1575,6 +1654,68 @@
  },
  "components": {
   "schemas": {
+   "AreaIn": {
+    "properties": {
+     "polygon": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "maxItems": 400,
+      "minItems": 3,
+      "title": "Polygon"
+     },
+     "corners": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "maxItems": 4,
+      "minItems": 4,
+      "title": "Corners"
+     },
+     "width": {
+      "type": "integer",
+      "maximum": 20000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Width"
+     },
+     "height": {
+      "type": "integer",
+      "maximum": 20000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Height"
+     }
+    },
+    "type": "object",
+    "required": [
+     "polygon",
+     "corners",
+     "width",
+     "height"
+    ],
+    "title": "AreaIn"
+   },
    "BedIn": {
     "properties": {
      "tissue": {

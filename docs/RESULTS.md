@@ -83,6 +83,19 @@ FUSeg's official test masks are private. These are its public validation photos,
 
 These use an exact or simulated outline, a flat wound and a virtual camera. They show the method can work. Printed phantoms and real phones must confirm it.
 
+## Sample cards for phones
+
+Thirteen rendered cards: ten wounds of known area, two healed scars and a bruise. Before any real phone, `ml/sample_cards.py` simulated 12 photos of each, with one tap.
+
+| Test | Result |
+|---|---|
+| Wounds outlined | 120 of 120 |
+| Area error | 3.9% on average, 11.8% at worst |
+| Lightest skin against deepest skin | 0.7% against 7.3%. On deep skin the outline is always a little too big |
+| Scars and bruise outlined by mistake | 0 of 36. A very tight photo of the bruise does get an outline, marked as unsure |
+
+Rendered wounds are easier than real ones. Real phone results come from the test at `#/test`, which exports a CSV.
+
 # Where it sits against other products
 
 Based on public pages read on 22 December 2026. "Not stated" means not found there. It does not mean the product lacks it.

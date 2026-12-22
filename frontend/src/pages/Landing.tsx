@@ -4,6 +4,7 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { byCode, data } from '../demo/data'
 import { review } from '../demo/safety'
+import { DEMO } from '../api'
 import { CountUp, ease, Icon, Logo, Phone, Rise, Segmented } from '../ui/bits'
 import { Hud, type HudView } from '../ui/Hud'
 import { Lens } from '../ui/Lens'
@@ -564,6 +565,12 @@ export default function Landing() {
               Try a visit
               <Icon name="arrow" />
             </Link>
+            {!DEMO && (
+              <Link className="btn glassy" to={matchMedia('(pointer: coarse)').matches ? '/test' : '/cards'}>
+                <Icon name="camera" />
+                Test it on your phone
+              </Link>
+            )}
           </motion.div>
         </div>
         <p className="hero-hint">Press the skin to open a wound. Watch the cells close it.</p>

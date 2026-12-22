@@ -113,7 +113,8 @@ cd frontend && npm test   # 1,500 safety cases must match the backend exactly
 
 ## Next
 
-- [ ] Photograph the [printed test wounds](docs/phantom-sheets.pdf) with real phones
+- [x] Phone test: photograph [13 sample cards](https://woundlens-smoky.vercel.app/#/cards), some of them scars and a bruise, and see the error on the spot
+- [ ] Collect results from real phones with it
 - [ ] User study with nurses, evidence view against numbers only
 - [ ] More photos of darker skin and close-up wounds, with permission to use them
 - [ ] Compare larger encoders over three seeds, with `ml/gpu_experiments.ipynb`

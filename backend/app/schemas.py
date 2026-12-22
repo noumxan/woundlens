@@ -37,6 +37,13 @@ class BoundaryIn(BaseModel):
     source: Literal["manual", "model", "model_edited"] = "manual"
 
 
+class AreaIn(BaseModel):
+    polygon: list[tuple[float, float]] = Field(min_length=3, max_length=400)
+    corners: list[tuple[float, float]] = Field(min_length=4, max_length=4)
+    width: int = Field(gt=0, le=20000)
+    height: int = Field(gt=0, le=20000)
+
+
 class TapIn(BaseModel):
     x: float = Field(ge=0, le=20000)
     y: float = Field(ge=0, le=20000)

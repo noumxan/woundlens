@@ -27,6 +27,7 @@ Each requirement has a priority from Table 3.1 of the interim report, where it c
 | F21 | Warn when a recorded dressing clashes with an allergy | Extension | Record check | `test_nursing.py` |
 | F22 | Write a handover note from recorded facts only | Extension | SBAR | `test_visit.py` |
 | F23 | Write a plain page for the patient | Extension | NHS 111 and 999 advice | `test_nursing.py` |
+| F24 | Test the measurement on any phone against cards of known size, without storing photos | Extension | Weak point in `RESULTS.md` | `test_phone.py` |
 | N1 | One team can never open another's records | Must | Table 5.2 | `test_workspaces.py` |
 | N2 | Use fictional patients and public or rendered images only | Must | Ethics 13740 | `ml/screen_labels.py`, review |
 | N3 | Skin tone must not change a photo's grade | Must | Cassidy et al. (2025b) | `test_skin_tone_does_not_change_the_grade` |

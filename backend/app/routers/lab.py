@@ -6,6 +6,7 @@ import csv
 import io
 import json
 
+import numpy as np
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
@@ -16,8 +17,9 @@ from .. import study
 from ..config import settings
 from ..db import get_db
 from ..evidence import coach, quality, segment
+from ..evidence.measure import area_cm2, polygon_area, validate
 from ..models import AuditLog, StudyResponse, User
-from ..schemas import StudyIn
+from ..schemas import AreaIn, StudyIn
 from ..security import audit, current_user, require, verify_audit
 from .records import decode_image
 
@@ -40,16 +42,43 @@ def model_metrics():
 
 
 @router.post("/lab/analyse")
-def analyse(photo: UploadFile = File(), user: User = Depends(current_user)):
-    """Runs the pipeline on a photo without storing it."""
+def analyse(
+    photo: UploadFile = File(), x: float | None = None, y: float | None = None, user: User = Depends(current_user)
+):
+    """Runs the pipeline on a photo without storing it. With a tap (x, y), outlines and measures what is under it."""
     img = decode_image(photo.file.read(settings.max_upload_mb * 1024 * 1024 + 1))
     report, m = quality.assess(img)
+    corners, usable = m.corners if m else None, report["grade"] != "C"
+    if x is None or y is None:
+        found = segment.suggest(img, corners, usable)
+    elif 0 <= x <= img.shape[1] and 0 <= y <= img.shape[0]:
+        found = segment.outline_at(img, x, y, corners, usable)
+    else:
+        raise HTTPException(422, "That point is outside the photo.")
+    area = None
+    if found and found["polygon"] and m:
+        cm2 = area_cm2(np.asarray(found["polygon"], float), corners, img.shape[:2])
+        area = {"area_cm2": round(cm2, 2), **segment.area_range(cm2, "model")}
     return {
         "width": img.shape[1],
         "height": img.shape[0],
         "quality": {k: report[k] for k in ("grade", "checks", "marker")},
-        "suggestion": segment.suggest(img, m.corners if m else None, report["grade"] != "C"),
+        "suggestion": found,
+        "area": area,
     }
+
+
+@router.post("/lab/area")
+def lab_area(body: AreaIn, _: User = Depends(current_user)):
+    """Measures an outline that was corrected by hand. Nothing is stored."""
+    try:
+        p = validate(body.polygon, (body.height, body.width))
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+    corners = np.asarray(body.corners, float)
+    if not np.isfinite(corners).all() or polygon_area(corners) < 25:
+        raise HTTPException(422, "The marker is not usable.")
+    return {"area_cm2": round(area_cm2(p, corners, (body.height, body.width)), 2)}
 
 
 @router.post("/lab/coach")
