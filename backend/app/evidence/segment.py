@@ -113,6 +113,77 @@ def suggest(bgr: np.ndarray, hide: np.ndarray | None = None, usable: bool = True
     }
 
 
+WINDOWS = (1.7, 1.0, 0.7, 0.5, 0.35)  # sides of the squares tried around a tap, as shares of the photo's long side
+
+
+def _window(rgb: np.ndarray, x: float, y: float, side: int) -> tuple[np.ndarray, int, int]:
+    """A square centred on the tap, black where it leaves the photo, as in training."""
+    h, w = rgb.shape[:2]
+    x0, y0 = round(x - side / 2), round(y - side / 2)
+    out = np.zeros((side, side, 3), np.uint8)
+    a, b, c, d = max(0, y0), min(h, y0 + side), max(0, x0), min(w, x0 + side)
+    out[a - y0 : b - y0, c - x0 : d - x0] = rgb[a:b, c:d]
+    return out, x0, y0
+
+
+def outline_at(bgr: np.ndarray, x: float, y: float, hide: np.ndarray | None = None, usable: bool = True) -> dict | None:
+    """Finds the wound under a tap. Looks at several zoom levels and keeps the outline its flipped copies agree on most."""
+    sess = _session("seg")
+    if sess is None:
+        return None
+    cfg = config()
+    size, thr = cfg["size"], cfg["threshold"]
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    if hide is not None:
+        c = hide.mean(0)
+        around = np.round((hide - c) * 1.5 + c).astype(np.int32)
+        if cv2.pointPolygonTest(around.astype(np.float32), (float(x), float(y)), False) >= 0:
+            return {"polygon": None, "agreement": 0.0, "trusted": False, "tissue": None, "regions": 0}
+    best = None
+    for share in WINDOWS:
+        side = max(32, round(share * max(bgr.shape[:2])))
+        crop, x0, y0 = _window(rgb, x, y, side)
+        small = cv2.resize(crop, (size, size), interpolation=cv2.INTER_AREA if side > size else cv2.INTER_LINEAR)
+        lg = sess.run(None, {"image": flips(_prep(small))})[0][:, 0]
+        probs = unflip(1 / (1 + np.exp(-lg)))
+        n, labels = cv2.connectedComponents((probs.mean(0) > thr).astype(np.uint8))
+        c, r = size // 2, 6  # a tap near the edge still counts
+        near = labels[c - r : c + r + 1, c - r : c + r + 1]
+        near = near[near > 0]
+        if n < 2 or not near.size:
+            continue
+        one = labels == np.bincount(near).argmax()
+        if one.mean() > 0.6:  # the whole view is not a wound
+            continue
+        reach = cv2.dilate(one.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        agree = float(np.mean([_dice((p > thr) & reach, one) for p in probs]))
+        if best is None or agree > best[0]:
+            best = agree, probs.mean(0) * reach, side, x0, y0
+    if best is None:
+        return {"polygon": None, "agreement": 0.0, "trusted": False, "tissue": None, "regions": 0}
+    agree, prob, side, x0, y0 = best
+    h, w = bgr.shape[:2]
+    k = side / size
+    move = np.float32([[k, 0, x0 + (k - 1) / 2], [0, k, y0 + (k - 1) / 2]])
+    mask = (cv2.warpAffine(prob.astype(np.float32), move, (w, h), flags=cv2.INTER_LINEAR) > thr).astype(np.uint8)
+    if hide is not None:
+        cv2.fillConvexPoly(mask, around, 0)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not contours:
+        return {"polygon": None, "agreement": round(agree, 3), "trusted": False, "tissue": None, "regions": 0}
+    c = max(contours, key=cv2.contourArea)
+    poly = cv2.approxPolyDP(c, 0.005 * cv2.arcLength(c, True), True).reshape(-1, 2)
+    only = np.zeros_like(mask)
+    cv2.drawContours(only, [c], -1, 1, -1)
+    return {
+        "polygon": poly.astype(float).tolist(),
+        "agreement": round(agree, 3),
+        "trusted": usable and agree >= cfg["agreement_min"],
+        "tissue": tissue(rgb, only),
+        "regions": 1,
+    }
+
+
 def tissue(rgb: np.ndarray, mask: np.ndarray) -> dict | None:
     """Rough share of fibrin and granulation inside the boundary."""
     sess = _session("tissue")

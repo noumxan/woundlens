@@ -1,5 +1,8 @@
 import io
 
+import cv2
+import numpy as np
+import pytest
 from PIL import Image
 
 from tests.conftest import jpeg
@@ -94,3 +97,22 @@ def test_emergency_reaches_the_glasses_and_stops_the_forecast(client, auth, epis
     client.put(f"/api/assessments/{aid}/observations", headers=h, json={"signs": ["fever"], "resp_rate": 26})
     assert client.get(f"/api/glass/{code}/view", headers=key).json()["current"]["action"] == "emergency"
     assert client.get(f"/api/episodes/{episode}", headers=h).json()["forecast"] is None
+
+
+def test_tapping_the_wound_outlines_it(client, auth, add_visit, shoot):
+    from app.evidence import segment
+
+    if not segment.available("seg"):
+        pytest.skip("no model installed")
+    shot = shoot(10.0)
+    a = add_visit(shot, "2026-11-01", trace=False)
+    url = f"/api/assessments/{a['id']}/outline"
+    x, y = shot.wound_px.mean(0)
+    out = client.post(url, json={"x": float(x), "y": float(y)}, headers=auth()).json()
+    truth, got = (np.zeros(shot.image.shape[:2], np.uint8) for _ in range(2))
+    cv2.fillPoly(truth, [shot.wound_px.astype(np.int32)], 1)
+    cv2.fillPoly(got, [np.array(out["polygon"], np.int32)], 1)
+    assert segment._dice(truth > 0, got > 0) > 0.8
+    mx, my = np.mean(a["quality"]["marker"]["corners"], axis=0)
+    assert client.post(url, json={"x": mx, "y": my}, headers=auth()).json()["polygon"] is None, "tapped the marker"
+    assert client.post(url, json={"x": 19000, "y": 1}, headers=auth()).status_code == 422

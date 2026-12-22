@@ -52,6 +52,7 @@ def test_other_workspace_gets_404_everywhere(client, auth, episode, visit, shoot
     for method, path, kw in [
         ("post", f"/api/patients/{pid}/episodes", {"json": {"site": "Left leg", "started_on": "2026-10-01"}}),
         ("post", f"/api/episodes/{episode}/assessments", {"data": FORM, "files": {"photo": jpg(img)}}),
+        ("post", f"/api/assessments/{visit}/outline", {"json": {"x": 5, "y": 5}}),
         ("put", f"/api/assessments/{visit}/boundary", {"json": boundary}),
         ("put", f"/api/assessments/{visit}/observations", {"json": {"signs": [], "red_flags": []}}),
         ("post", f"/api/glass/sessions?episode_id={episode}", {}),
@@ -70,7 +71,7 @@ def test_every_record_route_was_covered():
     assert len(paths) == KNOWN, sorted(paths)
 
 
-KNOWN = 9
+KNOWN = 10
 
 
 def test_same_patient_code_in_two_workspaces(client, auth, episode):

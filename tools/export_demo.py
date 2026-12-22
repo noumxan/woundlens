@@ -15,10 +15,10 @@ os.environ["WOUNDLENS_DATABASE_URL"] = f"sqlite:///{tmp}/d.db"
 os.environ["WOUNDLENS_STORAGE"] = f"{tmp}/images"
 
 import cv2  # noqa: E402
+import numpy as np  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import safety, seed  # noqa: E402
-from app.config import settings  # noqa: E402
+from app import safety, seed, storage  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from app.evidence import measure, quality, segment  # noqa: E402
 from app.evidence.phantom import make_scene, photograph  # noqa: E402
@@ -40,7 +40,8 @@ with TestClient(app) as c:
     with SessionLocal() as s:
         for e in episodes:
             for a in e["assessments"]:
-                im = cv2.imread(str(settings.storage / s.get(Image, a["image"]["id"]).filename))
+                raw = storage.get(s, s.get(Image, a["image"]["id"]).sha256)
+                im = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
                 cv2.imwrite(str(img_dir / f"{a['image']['id']}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 84])
                 a["image"]["url"] = f"./demo/{a['image']['id']}.jpg"
     options, models = get("/safety/options"), get("/models")
@@ -62,6 +63,7 @@ for name, shot in (
             "name": name,
             "image": f"./demo/{f}",
             "cm2_per_px": k,
+            "tap": segment.outline_at(sh.image, *sh.wound_px.mean(0), m.corners if m else None, q["grade"] != "C"),
             "analysis": {
                 "width": sh.image.shape[1],
                 "height": sh.image.shape[0],

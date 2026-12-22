@@ -2,11 +2,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, ApiError, day, DEMO } from '../api'
+import { api, ApiError, day, DEMO, inDemo } from '../api'
 import { readyToSend } from '../photo'
-import type { User } from '../types'
 import { pickSample, samples } from '../demo/adapter'
-import type { Assessment, Episode, Observations, Pt, SafetyOptions } from '../types'
+import type { Assessment, Episode, Observations, Pt, SafetyOptions, Suggestion, User } from '../types'
 import { ease, Icon, Logo, Verdict } from '../ui/bits'
 import { Discrepancies, SafetyBanner } from '../ui/Safety'
 import { Tracer } from '../ui/Tracer'
@@ -209,6 +208,8 @@ function Glasses({
   )
 }
 
+const START = 'Tap the middle of the wound and the model finds its edge. You can also draw around it.'
+
 export default function Visit() {
   const { id } = useParams()
   const nav = useNavigate()
@@ -251,7 +252,7 @@ export default function Visit() {
     }
   }
 
-  const [sandbox, setSandbox] = useState(false)
+  const [sandbox, setSandbox] = useState(inDemo)
   useEffect(() => {
     if (!DEMO)
       api<User>('/auth/me')
@@ -288,6 +289,23 @@ export default function Visit() {
         setStep(1)
       }
     })
+  }
+  const [hint, setHint] = useState(START)
+  const outline = async ([x, y]: Pt) => {
+    setHint('Finding the edge.')
+    try {
+      const s = await api<Suggestion>(`/assessments/${a!.id}/outline`, { method: 'POST', json: { x, y } })
+      if (!s.polygon) return setHint('No clear edge there. Draw around the wound with your finger.')
+      setPoly(s.polygon)
+      setSource('model')
+      setHint(
+        s.trusted
+          ? 'Check the edge. Drag any point to fix it, or tap the line to add one.'
+          : 'The model is unsure here. Check every part of the edge and drag the points to fix it.',
+      )
+    } catch (x) {
+      setHint((x as Error).message)
+    }
   }
   const saveBoundary = () =>
     act(async () => {
@@ -497,8 +515,19 @@ export default function Visit() {
             {step === 2 && a && (
               <>
                 <h1 ref={top} tabIndex={-1}>
-                  Draw around the <em>wound.</em>
+                  {poly.length > 2 ? (
+                    <>
+                      Check the <em>edge.</em>
+                    </>
+                  ) : (
+                    <>
+                      Tap the <em>wound.</em>
+                    </>
+                  )}
                 </h1>
+                <p className="lead" role="status">
+                  {hint}
+                </p>
                 <Tracer
                   src={a.image.url}
                   width={a.image.width}
@@ -507,6 +536,7 @@ export default function Visit() {
                   marker={a.quality.marker?.corners}
                   suggestion={a.suggestion?.polygon ?? null}
                   trusted={!!a.suggestion?.trusted}
+                  onTap={outline}
                   onChange={(p, how) => {
                     setPoly(p)
                     setSource(
@@ -514,7 +544,6 @@ export default function Visit() {
                     )
                   }}
                 />
-                <p className="small">Draw with a finger, then drag any point to adjust it. Tap the line to add a point.</p>
                 <div className="v-foot">
                   <button className="btn primary" disabled={poly.length < 3 || busy} onClick={saveBoundary}>
                     {busy ? 'Measuring' : 'Measure'}

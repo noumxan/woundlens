@@ -1,5 +1,5 @@
 import raw from './fixtures.json'
-import type { Analysis, Episode, PatientRow, SafetyOptions } from '../types'
+import type { Analysis, Episode, PatientRow, SafetyOptions, Suggestion } from '../types'
 
 /** Fictional patients and rendered phantoms, exported from the real backend by tools/export_demo.py. */
 export const data = raw as unknown as {
@@ -7,6 +7,6 @@ export const data = raw as unknown as {
   patients: PatientRow[]
   options: SafetyOptions
   models: any
-  samples: { name: string; image: string; analysis: Analysis; cm2_per_px: number }[]
+  samples: { name: string; image: string; analysis: Analysis; cm2_per_px: number; tap: Suggestion }[]
 }
 export const byCode = (code: string) => data.episodes.find((e) => e.patient.code === code)!

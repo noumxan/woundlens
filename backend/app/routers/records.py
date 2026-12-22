@@ -19,7 +19,7 @@ from ..evidence import measure, quality, segment
 from ..evidence.compare import compare
 from ..models import Assessment, Episode, GlassSession, Image, IndicatorEvent, Measurement, Patient, QualityReport, User
 from ..rules import RULES_VERSION
-from ..schemas import BoundaryIn, EpisodeIn, Exudate, ObservationsIn, PatientIn
+from ..schemas import BoundaryIn, EpisodeIn, Exudate, ObservationsIn, PatientIn, TapIn
 from ..security import audit, check_image_signature, current_user, require
 from ..service import assessment_out, episode_out, indicators
 
@@ -195,6 +195,26 @@ def store_assessment(
     a.quality = QualityReport(grade=report["grade"], report=report, suggestion=hint)
     db.add(a)
     return a
+
+
+@router.post("/assessments/{aid}/outline")
+def outline(aid: int, tap: TapIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))):
+    """Outlines the wound under a tap. It is only a suggestion: nothing is measured until the nurse saves it."""
+    a = owned(db, Assessment, aid, user)
+    if tap.x > a.image.width or tap.y > a.image.height:
+        raise HTTPException(422, "That point is outside the photo.")
+    data = storage.get(db, a.image.sha256)
+    if data is None:
+        raise HTTPException(404, "Photo not found.")
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    marker = a.quality.report["marker"]
+    hide = np.float32(marker["corners"]) if marker else None
+    out = segment.outline_at(img, tap.x, tap.y, hide, a.quality.grade != "C")
+    if out is None:
+        raise HTTPException(503, "The boundary model is not installed.")
+    audit(db, user, "outline_suggested", f"assessment:{aid}", agreement=out["agreement"], trusted=out["trusted"])
+    db.commit()
+    return out
 
 
 @router.put("/assessments/{aid}/boundary")

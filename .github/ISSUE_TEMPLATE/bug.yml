@@ -1,0 +1,10 @@
+name: Something is wrong
+description: Report a bug. Never attach a photo of a real patient.
+body:
+  - type: textarea
+    attributes: { label: What happened, description: What you did and what you saw. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What you expected }
+  - type: input
+    attributes: { label: Device and browser }

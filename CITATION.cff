@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "WoundLens: checking whether a wound photo can be trusted before saying what changed"
+message: "If you refer to this project, please cite it."
+type: software
+authors:
+  - family-names: Syed
+    given-names: Noumaan Ul Haq
+    affiliation: Birmingham City University
+repository-code: "https://github.com/noumxan/woundlens"
+url: "https://woundlens-smoky.vercel.app"
+date-released: "2026-12-22"

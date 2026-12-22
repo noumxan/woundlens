@@ -56,7 +56,10 @@ export const signIn = async (email: string, password: string) =>
 export const startDemo = async (role: User['role'] = 'nurse') =>
   keep(await api<SignedIn>(`/auth/demo?role=${role}`, { method: 'POST' }))
 
+export let inDemo = false
+
 function keep(r: SignedIn): User {
+  inDemo = !!r.user.workspace?.demo
   token = r.access_token
   try {
     sessionStorage.setItem(KEY, token)

@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import type { Pt } from '../types'
 import { Icon } from './bits'
@@ -36,6 +37,7 @@ export function Tracer({
   suggestion,
   trusted,
   marker,
+  onTap,
 }: {
   src: string
   width: number
@@ -45,10 +47,15 @@ export function Tracer({
   suggestion: Pt[] | null
   trusted: boolean
   marker?: Pt[]
+  /** Asks for an outline of whatever is under this point. */
+  onTap?: (p: Pt) => Promise<void>
 }) {
+  const [tap, setTap] = useState<Pt | null>(null)
   const svg = useRef<SVGSVGElement>(null)
   const [draw, setDraw] = useState<Pt[] | null>(null)
   const [grab, setGrab] = useState<number | null>(null)
+  // a new outline draws itself in; dragging a point does not restart that
+  const born = value.length > 2 ? 'outline' : 'none'
   const undo = useRef<Pt[][]>([])
   const at = (e: React.PointerEvent): Pt => {
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse())
@@ -90,7 +97,13 @@ export function Tracer({
           p.map((q) => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]),
           'draw',
         )
-      else undo.current.pop()
+      else {
+        undo.current.pop()
+        if (onTap && !tap && value.length < 3) {
+          setTap(draw[0])
+          onTap(draw[0]).finally(() => setTap(null))
+        }
+      }
     }
     setDraw(null)
     setGrab(null)
@@ -125,7 +138,7 @@ export function Tracer({
         onPointerUp={up}
         onPointerCancel={up}
         role="group"
-        aria-label="Wound photo. Draw around the wound, or move points with the arrow keys."
+        aria-label="Wound photo. Tap the wound, draw around it, or move points with the arrow keys."
       >
         <image href={src} width={width} height={height} />
         {marker && (
@@ -145,9 +158,32 @@ export function Tracer({
               fill="rgba(20,23,31,.42)"
             />
             <polygon points={d(value)} fill="rgba(16,170,176,.12)" stroke="#fff" strokeWidth={width / 190} />
-            <polygon points={d(value)} fill="none" stroke="#0a7f96" strokeWidth={width / 360} />
+            <motion.polygon
+              key={born}
+              points={d(value)}
+              fill="none"
+              stroke="#0a7f96"
+              strokeWidth={width / 360}
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.9, ease: 'easeOut' }}
+            />
           </>
         )}
+        {tap &&
+          [0, 0.45, 0.9].map((delay) => (
+            <motion.circle
+              key={delay}
+              cx={tap[0]}
+              cy={tap[1]}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={width / 260}
+              initial={{ r: width / 90, opacity: 0.95 }}
+              animate={{ r: width / 7, opacity: 0 }}
+              transition={{ duration: 1.35, delay, repeat: Infinity, ease: 'easeOut' }}
+            />
+          ))}
         {draw && <polyline points={d(draw)} fill="none" stroke="#0a7f96" strokeWidth={width / 230} strokeLinejoin="round" />}
         {!draw &&
           value.map((q, i) => (

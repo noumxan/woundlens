@@ -24,6 +24,11 @@ class BoundaryIn(BaseModel):
     source: Literal["manual", "model", "model_edited"] = "manual"
 
 
+class TapIn(BaseModel):
+    x: float = Field(ge=0, le=20000)
+    y: float = Field(ge=0, le=20000)
+
+
 class ObservationsIn(BaseModel):
     signs: list[str] = Field(default=[], max_length=30)
     red_flags: list[str] = Field(default=[], max_length=20)

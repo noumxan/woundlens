@@ -1,5 +1,5 @@
 /** Answers API calls from bundled fictional data, so the app can be explored without a server. Changes last until the page is reloaded. */
-import type { Analysis, Assessment, Episode, Observations, PatientRow, Pt } from '../types'
+import type { Analysis, Assessment, Episode, Observations, PatientRow, Pt, Suggestion } from '../types'
 import { data } from './data'
 import { review } from './safety'
 
@@ -22,7 +22,7 @@ const nope = (m: string) => {
 function find(id: number): Assessment {
   return episodes.flatMap((e) => e.assessments).find((a) => a.id === id) ?? nope('Not found.')
 }
-export const samples: { name: string; image: string; analysis: Analysis; cm2_per_px: number }[] = data.samples
+export const samples: { name: string; image: string; analysis: Analysis; cm2_per_px: number; tap: Suggestion }[] = data.samples
 export const pickSample = (i: number) => {
   sample = i
 }
@@ -56,6 +56,7 @@ export async function demo(path: string, init: RequestInit & { json?: unknown } 
   if (p === '/models') return data.models
   if (p === '/safety/options') return data.options
   if (/^\/episodes\/\d+$/.test(p)) return structuredClone(episodes.find((e) => e.id === id) ?? nope('Not found.'))
+  if (p.endsWith('/outline')) return structuredClone(samples[sample].tap)
   if (p === '/lab/analyse') return structuredClone(samples[sample].analysis)
   if (/^\/episodes\/\d+\/assessments$/.test(p) && m === 'POST') {
     const e = episodes.find((q) => q.id === id)!,
