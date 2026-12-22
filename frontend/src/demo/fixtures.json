@@ -1810,7 +1810,7 @@
         {
           "rule": "R2",
           "state": "low_confidence",
-          "title": "Wound area has increased",
+          "title": "Wound area is up since the last visit",
           "explanation": "Area went from 6.1 cm\u00b2 on 13 Dec (grade A) to 14.3 cm\u00b2 on 20 Dec (grade C), +133%.",
           "inputs": { "previous_cm2": 6.13, "current_cm2": 14.29, "change": 1.332, "previous_grade": "A", "current_grade": "C" },
           "evidence": ["Photo from 20 Dec is grade C.", "Camera angle differs by 38 degrees."],
@@ -3189,7 +3189,7 @@
         {
           "rule": "R2",
           "state": "raised",
-          "title": "Wound area has increased",
+          "title": "Wound area is up since the last visit",
           "explanation": "Area went from 4.0 cm\u00b2 on 26 Nov (grade A) to 5.3 cm\u00b2 on 03 Dec (grade A), +33%.",
           "inputs": { "previous_cm2": 3.99, "current_cm2": 5.31, "change": 0.329, "previous_grade": "A", "current_grade": "A" },
           "evidence": [],

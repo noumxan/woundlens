@@ -109,7 +109,7 @@ def evaluate(
                 _event(
                     "R2",
                     "low_confidence" if bad else "raised",
-                    "Wound area has increased",
+                    "Wound area is up since the last visit",
                     f"Area went from {prev.area_cm2:.1f} cm² on {prev.taken_on:%d %b} (grade {prev.grade}) to {last.area_cm2:.1f} cm² on {last.taken_on:%d %b} (grade {last.grade}), {change:+.0%}.",
                     {
                         "previous_cm2": round(prev.area_cm2, 2),
