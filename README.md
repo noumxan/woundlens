@@ -28,11 +28,23 @@ Nurses judge healing by comparing photos and ruler measurements from different d
 5. **Measure.** The area, and the chance that the change is real.
 6. **Hand over.** An SBAR note, ready to send.
 
-It also runs on Meta Ray-Ban Display glasses as a web app, so the nurse's hands stay free. That view has been tested in a browser, not yet on real glasses.
+There is also a web app view built for Meta Ray-Ban Display glasses, so the nurse's hands can stay free. It has been tested in a browser, not yet on real glasses.
 
 ## Results
 
 <!-- results -->
+
+| Test | On | Result |
+|---|---|---|
+| Wound outline, automatic | 200 held-out photos | Dice 0.837 (0.81 to 0.86) |
+| Wound outline, colour rule only | same photos | Dice 0.275 (0.23 to 0.33) |
+| Main wound, automatic, then one tap | 195 held-out photos | Dice 0.845, then **0.880** |
+| Main wound, automatic, then one tap | 38 photos from another source | Dice 0.668, then **0.696** |
+| Lighter, then darker skin | 116 and 54 photos | Dice 0.880, then 0.786. A gap to fix |
+| Area error, marker in 3D | 60 rendered photos | 1.0%, against 12.2% for a plain ruler scale |
+| Says it changed when it did not | 300 simulated visits | 1.3%, against 10.7% for an "over 10%" rule |
+| Catches a true 20% shrinkage | same visits | 80% |
+
 <!-- /results -->
 
 Dice runs from 0 to 1, where 1 is a perfect match with the expert. Brackets hold the 95% interval. The rendered and simulated tests show the method can work. They do not show that it works in clinics. The weak spots are listed in [RESULTS.md](docs/RESULTS.md).
@@ -65,7 +77,7 @@ flowchart LR
 | Vision | OpenCV, PyTorch, ONNX Runtime on a CPU |
 | Hosting | Vercel in London with Neon Postgres, or Docker |
 
-Every team gets its own workspace, and a test fails if a new route forgets to check it. The API keeps nothing in memory between requests, so more servers can be added. Photos are stored by fingerprint, and moving them to object storage changes one file.
+Every team gets its own workspace, and a test fails if a new route forgets to check it. The API keeps no patient data in memory between requests, so more servers can be added. Photos are stored by fingerprint, and moving them to object storage changes one file.
 
 ## Run it
 

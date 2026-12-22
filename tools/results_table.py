@@ -49,6 +49,6 @@ rows = [
 table = "\n".join(["| Test | On | Result |", "|---|---|---|", *(f"| {a} | {b} | {r} |" for a, b, r in rows)])
 f = ROOT / "README.md"
 f.write_text(
-    re.sub(r"(<!-- results -->\n).*?(\n<!-- /results -->)", lambda k: k[1] + table + k[2], f.read_text(), flags=re.S)
+    re.sub(r"(<!-- results -->\n).*?(<!-- /results -->)", lambda k: f"{k[1]}\n{table}\n\n{k[2]}", f.read_text(), flags=re.S)
 )
 print(table)
