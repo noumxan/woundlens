@@ -36,7 +36,7 @@ with SessionLocal() as db:
                     "days_ago": (today - a.taken_on).days,
                     **{
                         k: getattr(a, k)
-                        for k in ("exudate", "pain", "signs", "red_flags", "vitals", "ruler_length", "ruler_width")
+                        for k in ("exudate", "pain", "signs", "red_flags", "vitals", "bed", "care", "ruler_length", "ruler_width")
                     },
                     "image": {k: getattr(a.image, k) for k in ("sha256", "dhash", "width", "height")},
                     "quality": {k: getattr(a.quality, k) for k in ("grade", "report", "suggestion")},
@@ -48,7 +48,7 @@ with SessionLocal() as db:
                 "code": p.code,
                 "name": p.name,
                 "birth_year": p.birth_year,
-                "site": e.site,
+                "site": e.site, "profile": e.profile,
                 "started_days_ago": (today - e.started_on).days,
                 "visits": visits,
             }

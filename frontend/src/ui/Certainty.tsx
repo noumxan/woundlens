@@ -89,6 +89,12 @@ export function ChangeCard({ c, since }: { c: Change; since: string }) {
         {c.verdict === 'uncertain' ? 'The change is within measurement error' : `Since ${since}`}. Likely {pc(c.low)} to{' '}
         {pc(c.high)}.
       </p>
+      {c.basis === 'different_people' && (
+        <p className="small">
+          Two people traced these, so only a big change can be trusted. The same nurse or the model gives a surer answer.
+        </p>
+      )}
+      {c.basis === 'same_model' && <p className="small">The model outlined both photos, so they are judged the same way.</p>}
       {c.edge_mm_per_week !== null && c.verdict !== 'uncertain' && (
         <p className="small">
           Edge moving {c.edge_mm_per_week >= 0 ? 'in' : 'out'} {Math.abs(c.edge_mm_per_week).toFixed(1)} mm a week.

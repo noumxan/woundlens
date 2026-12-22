@@ -5,12 +5,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError, day, DEMO, inDemo } from '../api'
 import { readyToSend } from '../photo'
 import { pickSample, samples } from '../demo/adapter'
-import type { Assessment, Episode, Observations, Pt, SafetyOptions, Suggestion, User } from '../types'
+import type { Assessment, Bed, Care, Episode, NursingOptions, Observations, Pt, SafetyOptions, Suggestion, User } from '../types'
 import { ease, Icon, Logo, Verdict } from '../ui/bits'
+import { BedForm, CareForm, isLeg, Prompts } from '../ui/Bed'
 import { Discrepancies, SafetyBanner } from '../ui/Safety'
 import { Tracer } from '../ui/Tracer'
 
-const STEP = ['Photo', 'Check', 'Trace', 'Look', 'Measure', 'Hand over']
+const STEP = ['Photo', 'Check', 'Trace', 'Bed', 'Signs', 'Vitals', 'Care', 'Hand over']
 const VITALS = [
   ['resp_rate', 'Breathing rate', '/min', 4, 60, 1],
   ['spo2', 'Oxygen saturation', '%', 50, 100, 1],
@@ -226,6 +227,9 @@ export default function Visit() {
   const [source, setSource] = useState<'manual' | 'model' | 'model_edited'>('manual')
   const [obs, setObs] = useState<Observations>({ signs: [], red_flags: [] })
   const [text, setText] = useState('')
+  const [nur, setNur] = useState<NursingOptions | null>(null)
+  const [bed, setBed] = useState<Bed>({})
+  const [care, setCare] = useState<Care>({})
   const [copied, setCopied] = useState(false)
   const top = useRef<HTMLHeadingElement>(null)
   const load = useCallback(() => api<Episode>(`/episodes/${id}`).then(setE), [id])
@@ -233,6 +237,9 @@ export default function Visit() {
     load().catch((x) => (x.status === 401 ? nav('/login') : setError(x.message)))
     api<SafetyOptions>('/safety/options')
       .then(setOpt)
+      .catch(() => {})
+    api<NursingOptions>('/nursing/options')
+      .then(setNur)
       .catch(() => {})
   }, [load, nav])
   useEffect(() => {
@@ -316,11 +323,21 @@ export default function Visit() {
       setA({ ...a!, ...r.assessment, comparability: a!.comparability })
       setStep(3)
     })
+  const before = e?.assessments.filter((x) => x.id !== a?.id).at(-1)
+  const saveRecord = (next: number) =>
+    act(async () => {
+      const r = await api<Assessment>(`/assessments/${a!.id}/record`, { method: 'PUT', json: { bed, care } })
+      setA({ ...a!, ...r, comparability: a!.comparability })
+      if (next === 7) {
+        setText((await api<{ text: string }>(`/assessments/${a!.id}/handover`)).text)
+        await load()
+      }
+      setStep(next)
+    })
   const saveObs = (next: number) =>
     act(async () => {
       const r = await api<Assessment>(`/assessments/${a!.id}/observations`, { method: 'PUT', json: obs })
       setA({ ...a!, ...r, comparability: a!.comparability })
-      if (next === 5) setText((await api<{ text: string }>(`/assessments/${a!.id}/handover`)).text)
       setStep(next)
     })
   const flip = (k: 'signs' | 'red_flags', v: string) =>
@@ -336,7 +353,7 @@ export default function Visit() {
     <div className="visit">
       <header className="bar">
         <Logo />
-        <div className="v-steps" aria-label={`Step ${step + 1} of 6, ${STEP[step]}`} role="img">
+        <div className="v-steps" aria-label={`Step ${step + 1} of ${STEP.length}, ${STEP[step]}`} role="img">
           {STEP.map((s, i) => (
             <span key={s} className={i < step ? 'done' : i === step ? 'on' : ''}>
               <i />
@@ -552,7 +569,28 @@ export default function Visit() {
                 </div>
               </>
             )}
-            {step === 3 && opt && (
+            {step === 3 && nur && (
+              <>
+                <h1 ref={top} tabIndex={-1}>
+                  The wound <em>bed.</em>
+                </h1>
+                {before?.bed?.tissue && !Object.keys(bed).length && (
+                  <div className="chips">
+                    <button type="button" className="btn sm ghost" onClick={() => setBed(before.bed!)}>
+                      Start from {day(before.taken_on)}
+                    </button>
+                  </div>
+                )}
+                <BedForm o={nur} v={bed} onChange={setBed} />
+                <div className="v-foot">
+                  <button className="btn primary" disabled={busy} onClick={() => saveRecord(4)}>
+                    {Object.keys(bed).length ? 'Next' : 'Skip'}
+                    <Icon name="arrow" />
+                  </button>
+                </div>
+              </>
+            )}
+            {step === 4 && opt && (
               <>
                 <h1 ref={top} tabIndex={-1}>
                   What do you <em>see?</em>
@@ -570,14 +608,14 @@ export default function Visit() {
                   </div>
                 ))}
                 <div className="v-foot">
-                  <button className="btn primary" disabled={busy} onClick={() => saveObs(4)}>
+                  <button className="btn primary" disabled={busy} onClick={() => saveObs(5)}>
                     {obs.signs.length ? 'Next' : 'None of these'}
                     <Icon name="arrow" />
                   </button>
                 </div>
               </>
             )}
-            {step === 4 && opt && (
+            {step === 5 && opt && (
               <>
                 <h1 ref={top} tabIndex={-1}>
                   Vital <em>signs</em>
@@ -670,14 +708,39 @@ export default function Visit() {
                   </div>
                 </details>
                 <div className="v-foot">
-                  <button className="btn primary" disabled={busy} onClick={() => saveObs(5)}>
-                    {busy ? 'Checking' : 'Finish'}
+                  <button className="btn primary" disabled={busy} onClick={() => saveObs(6)}>
+                    {busy ? 'Checking' : 'Next'}
                     <Icon name="arrow" />
                   </button>
                 </div>
               </>
             )}
-            {step === 5 && a && (
+            {step === 6 && nur && e && (
+              <>
+                <h1 ref={top} tabIndex={-1}>
+                  What you <em>did.</em>
+                </h1>
+                {before?.care?.dressings?.length && !Object.keys(care).length ? (
+                  <div className="chips">
+                    <button
+                      type="button"
+                      className="btn sm ghost"
+                      onClick={() => setCare({ dressings: before.care!.dressings, compression: before.care!.compression })}
+                    >
+                      Same dressing as {day(before.taken_on)}
+                    </button>
+                  </div>
+                ) : null}
+                <CareForm o={nur} v={care} leg={isLeg(e.profile)} onChange={setCare} />
+                <div className="v-foot">
+                  <button className="btn primary" disabled={busy} onClick={() => saveRecord(7)}>
+                    {busy ? 'Saving' : 'Finish'}
+                    <Icon name="arrow" />
+                  </button>
+                </div>
+              </>
+            )}
+            {step === 7 && a && (
               <>
                 <h1 ref={top} tabIndex={-1}>
                   {a.measurement ? (
@@ -691,6 +754,12 @@ export default function Visit() {
                   )}
                 </h1>
                 <SafetyBanner s={a.safety} />
+                {e && e.prompts.length > 0 && (
+                  <section>
+                    <h2 className="h-sm">Before you go</h2>
+                    <Prompts items={e.prompts} />
+                  </section>
+                )}
                 {a.discrepancies.length > 0 && (
                   <section>
                     <h2 className="h-sm">Does not add up</h2>

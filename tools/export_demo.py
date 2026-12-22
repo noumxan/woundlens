@@ -45,6 +45,7 @@ with TestClient(app) as c:
                 cv2.imwrite(str(img_dir / f"{a['image']['id']}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 84])
                 a["image"]["url"] = f"./demo/{a['image']['id']}.jpg"
     options, models = get("/safety/options"), get("/models")
+    nursing = get("/nursing/options")
 
 samples = []
 for name, shot in (
@@ -75,7 +76,7 @@ for name, shot in (
 
 (web / "src/demo/fixtures.json").write_text(
     json.dumps(
-        {"patients": patients, "episodes": episodes, "options": options, "models": models, "samples": samples},
+        {"patients": patients, "episodes": episodes, "options": options, "nursing": nursing, "models": models, "samples": samples},
         separators=(",", ":"),
     )
 )

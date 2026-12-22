@@ -16,6 +16,9 @@
           "areas": [9.56, 8.12, 6.9, 5.39, 4.11],
           "grades": ["A", "A", "A", "A", "A"],
           "safety": "none",
+          "type": "venous_leg",
+          "care": [],
+          "next_dressing": "2026-12-23",
           "raised": 0,
           "low_confidence": 0
         }
@@ -37,6 +40,9 @@
           "areas": [7.37, 6.8, 6.13, 14.29],
           "grades": ["A", "A", "A", "C"],
           "safety": "none",
+          "type": "pressure",
+          "care": [],
+          "next_dressing": "2026-12-23",
           "raised": 0,
           "low_confidence": 1
         }
@@ -58,6 +64,13 @@
           "areas": [11.15, 10.89, 10.21, 9.79],
           "grades": ["A", "A", "A", "A"],
           "safety": "urgent",
+          "type": "pressure",
+          "care": [
+            { "id": "allergy", "level": "urgent", "title": "Allergy: adhesive" },
+            { "id": "dressing", "level": "review", "title": "Dressing change 1 days late" },
+            { "id": "wet_skin", "level": "review", "title": "Skin is soggy and the wound is wet" }
+          ],
+          "next_dressing": "2026-12-21",
           "raised": 2,
           "low_confidence": 0
         }
@@ -79,6 +92,12 @@
           "areas": [4.18, 3.99, 5.31],
           "grades": ["A", "A", "A"],
           "safety": "none",
+          "type": "diabetic_foot",
+          "care": [
+            { "id": "foot_referral", "level": "urgent", "title": "Foot team referral not recorded" },
+            { "id": "dressing", "level": "review", "title": "Dressing change 16 days late" }
+          ],
+          "next_dressing": "2026-12-06",
           "raised": 2,
           "low_confidence": 0
         }
@@ -100,6 +119,12 @@
           "areas": [5.97, null, 5.62],
           "grades": ["A", "C", "A"],
           "safety": "emergency",
+          "type": "unknown",
+          "care": [
+            { "id": "full_assessment", "level": "review", "title": "Full assessment is overdue" },
+            { "id": "pain_up", "level": "review", "title": "Pain went from 2 to 6" }
+          ],
+          "next_dressing": "2026-12-23",
           "raised": 0,
           "low_confidence": 0
         }
@@ -113,6 +138,19 @@
       "started_on": "2026-11-20",
       "active": true,
       "patient": { "id": 1, "code": "WL-0021", "name": "Joan H.", "birth_year": 1948 },
+      "profile": {
+        "type": "venous_leg",
+        "category": null,
+        "abpi": 1.02,
+        "abpi_on": null,
+        "leg": false,
+        "factors": ["oedema", "previous_ulcer"],
+        "allergies": ["latex"],
+        "goal": "heal",
+        "dressing_days": 4
+      },
+      "prompts": [],
+      "next_dressing": "2026-12-23",
       "assessments": [
         {
           "id": 1,
@@ -195,6 +233,22 @@
             "regions": 1
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 45, "granulation": 55 },
+            "edges": "attached",
+            "skin": ["dry"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": {
+            "dressings": ["gelling_fibre", "low_adherent"],
+            "compression": "strong",
+            "pain_during": null,
+            "actions": ["advice"]
+          },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -273,6 +327,8 @@
               [617.0, 445.0]
             ],
             "area_cm2": 9.56,
+            "length_cm": 4.01,
+            "width_cm": 3.27,
             "method": "pose",
             "source": "manual",
             "range90": [8.76, 10.26]
@@ -358,6 +414,22 @@
             "regions": 1
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 38, "granulation": 62 },
+            "edges": "attached",
+            "skin": ["dry"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": {
+            "dressings": ["gelling_fibre", "low_adherent"],
+            "compression": "strong",
+            "pain_during": null,
+            "actions": ["advice"]
+          },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -436,6 +508,8 @@
               [608.7, 447.8]
             ],
             "area_cm2": 8.12,
+            "length_cm": 3.69,
+            "width_cm": 3.02,
             "method": "pose",
             "source": "manual",
             "range90": [7.36, 8.88]
@@ -446,7 +520,14 @@
             "values": { "scale_ratio": 1.06, "tilt_diff_deg": 6.82, "white_diff": 10.1 }
           },
           "compared_with": 1,
-          "change": { "p_smaller": 0.984, "verdict": "smaller", "low": -0.247, "high": -0.043, "edge_mm_per_week": 1.15 }
+          "change": {
+            "p_smaller": 0.984,
+            "verdict": "smaller",
+            "low": -0.247,
+            "high": -0.043,
+            "edge_mm_per_week": 1.15,
+            "basis": "same_person"
+          }
         },
         {
           "id": 3,
@@ -538,6 +619,22 @@
             "regions": 2
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 28, "granulation": 72 },
+            "edges": "attached",
+            "skin": ["dry"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": {
+            "dressings": ["gelling_fibre", "low_adherent"],
+            "compression": "strong",
+            "pain_during": null,
+            "actions": ["advice"]
+          },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -616,6 +713,8 @@
               [600.1, 449.3]
             ],
             "area_cm2": 6.9,
+            "length_cm": 3.41,
+            "width_cm": 2.59,
             "method": "pose",
             "source": "manual",
             "range90": [6.28, 7.63]
@@ -626,7 +725,14 @@
             "values": { "scale_ratio": 1.15, "tilt_diff_deg": 6.68, "white_diff": 2.9 }
           },
           "compared_with": 2,
-          "change": { "p_smaller": 0.972, "verdict": "smaller", "low": -0.246, "high": -0.012, "edge_mm_per_week": 1.21 }
+          "change": {
+            "p_smaller": 0.972,
+            "verdict": "smaller",
+            "low": -0.246,
+            "high": -0.012,
+            "edge_mm_per_week": 1.21,
+            "basis": "same_person"
+          }
         },
         {
           "id": 4,
@@ -667,6 +773,22 @@
           },
           "suggestion": { "polygon": null, "agreement": 1.0, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 20, "granulation": 80 },
+            "edges": "attached",
+            "skin": ["dry"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": {
+            "dressings": ["gelling_fibre", "low_adherent"],
+            "compression": "strong",
+            "pain_during": null,
+            "actions": ["advice"]
+          },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -745,6 +867,8 @@
               [589.1, 451.8]
             ],
             "area_cm2": 5.39,
+            "length_cm": 3.01,
+            "width_cm": 2.46,
             "method": "pose",
             "source": "manual",
             "range90": [4.87, 5.91]
@@ -755,7 +879,14 @@
             "values": { "scale_ratio": 1.09, "tilt_diff_deg": 0.17, "white_diff": 15.6 }
           },
           "compared_with": 3,
-          "change": { "p_smaller": 0.999, "verdict": "smaller", "low": -0.327, "high": -0.117, "edge_mm_per_week": 1.65 }
+          "change": {
+            "p_smaller": 0.999,
+            "verdict": "smaller",
+            "low": -0.327,
+            "high": -0.117,
+            "edge_mm_per_week": 1.65,
+            "basis": "same_person"
+          }
         },
         {
           "id": 5,
@@ -807,6 +938,22 @@
             "ruler_length": 2.7,
             "ruler_width": 2.0
           },
+          "bed": {
+            "tissue": { "slough": 10, "granulation": 90 },
+            "edges": "attached",
+            "skin": ["dry"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": {
+            "dressings": ["gelling_fibre", "low_adherent"],
+            "compression": "strong",
+            "pain_during": null,
+            "actions": ["advice"]
+          },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -880,6 +1027,8 @@
               [578.1, 452.8]
             ],
             "area_cm2": 4.11,
+            "length_cm": 2.63,
+            "width_cm": 2.15,
             "method": "pose",
             "source": "manual",
             "range90": [3.61, 4.54]
@@ -890,7 +1039,14 @@
             "values": { "scale_ratio": 1.0, "tilt_diff_deg": 0.09, "white_diff": 17.4 }
           },
           "compared_with": 4,
-          "change": { "p_smaller": 0.999, "verdict": "smaller", "low": -0.362, "high": -0.111, "edge_mm_per_week": 1.59 }
+          "change": {
+            "p_smaller": 0.999,
+            "verdict": "smaller",
+            "low": -0.362,
+            "high": -0.111,
+            "edge_mm_per_week": 1.59,
+            "basis": "same_person"
+          }
         }
       ],
       "indicators": [],
@@ -910,6 +1066,19 @@
       "started_on": "2026-11-29",
       "active": true,
       "patient": { "id": 2, "code": "WL-0034", "name": "Marcus T.", "birth_year": 1959 },
+      "profile": {
+        "type": "pressure",
+        "category": "3",
+        "abpi": null,
+        "abpi_on": null,
+        "leg": false,
+        "factors": ["low_mobility", "smoking"],
+        "allergies": [],
+        "goal": "heal",
+        "dressing_days": 3
+      },
+      "prompts": [],
+      "next_dressing": "2026-12-23",
       "assessments": [
         {
           "id": 6,
@@ -1011,6 +1180,17 @@
             "regions": 2
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 40, "granulation": 60 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": null, "pain_during": null, "actions": ["advice"] },
+          "push": { "score": 13, "size": 8, "exudate": 2, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1089,6 +1269,8 @@
               [600.8, 495.5]
             ],
             "area_cm2": 7.37,
+            "length_cm": 3.54,
+            "width_cm": 2.77,
             "method": "pose",
             "source": "manual",
             "range90": [6.82, 8.09]
@@ -1189,6 +1371,17 @@
             "regions": 1
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 35, "granulation": 65 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": null, "pain_during": null, "actions": ["advice"] },
+          "push": { "score": 12, "size": 8, "exudate": 1, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1267,6 +1460,8 @@
               [593.8, 494.0]
             ],
             "area_cm2": 6.8,
+            "length_cm": 3.4,
+            "width_cm": 2.66,
             "method": "pose",
             "source": "manual",
             "range90": [6.1, 7.44]
@@ -1277,7 +1472,14 @@
             "values": { "scale_ratio": 1.03, "tilt_diff_deg": 7.34, "white_diff": 13.5 }
           },
           "compared_with": 6,
-          "change": { "p_smaller": 0.886, "verdict": "uncertain", "low": -0.21, "high": 0.024, "edge_mm_per_week": 0.59 }
+          "change": {
+            "p_smaller": 0.886,
+            "verdict": "uncertain",
+            "low": -0.21,
+            "high": 0.024,
+            "edge_mm_per_week": 0.59,
+            "basis": "same_person"
+          }
         },
         {
           "id": 8,
@@ -1371,6 +1573,17 @@
             "regions": 2
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 30, "granulation": 70 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": null, "pain_during": null, "actions": ["advice"] },
+          "push": { "score": 12, "size": 8, "exudate": 1, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1449,6 +1662,8 @@
               [586.1, 491.9]
             ],
             "area_cm2": 6.13,
+            "length_cm": 3.22,
+            "width_cm": 2.53,
             "method": "pose",
             "source": "manual",
             "range90": [5.54, 6.68]
@@ -1459,7 +1674,14 @@
             "values": { "scale_ratio": 1.03, "tilt_diff_deg": 7.37, "white_diff": 0.9 }
           },
           "compared_with": 7,
-          "change": { "p_smaller": 0.883, "verdict": "uncertain", "low": -0.193, "high": 0.048, "edge_mm_per_week": 0.73 }
+          "change": {
+            "p_smaller": 0.883,
+            "verdict": "uncertain",
+            "low": -0.193,
+            "high": 0.048,
+            "edge_mm_per_week": 0.73,
+            "basis": "same_person"
+          }
         },
         {
           "id": 9,
@@ -1506,6 +1728,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 1.0, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 26, "granulation": 74 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": null, "pain_during": null, "actions": ["advice"] },
+          "push": { "score": 13, "size": 9, "exudate": 1, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1591,6 +1824,8 @@
               [587.7, 492.4]
             ],
             "area_cm2": 14.29,
+            "length_cm": 5.59,
+            "width_cm": 3.34,
             "method": "pose",
             "source": "manual"
           },
@@ -1635,6 +1870,41 @@
       "started_on": "2026-11-18",
       "active": true,
       "patient": { "id": 3, "code": "WL-0042", "name": "Eileen B.", "birth_year": 1941 },
+      "profile": {
+        "type": "pressure",
+        "category": "3",
+        "abpi": null,
+        "abpi_on": null,
+        "leg": false,
+        "factors": ["incontinence", "low_mobility", "poor_nutrition"],
+        "allergies": ["adhesive"],
+        "goal": "heal",
+        "dressing_days": 3
+      },
+      "prompts": [
+        {
+          "id": "allergy",
+          "level": "urgent",
+          "title": "Allergy: adhesive",
+          "text": "The dressing recorded at the last visit may contain it. Check before you reuse it.",
+          "source": "Record check"
+        },
+        {
+          "id": "dressing",
+          "level": "review",
+          "title": "Dressing change 1 days late",
+          "text": "Planned every 3 days. It was due on 21 Dec.",
+          "source": "Care plan"
+        },
+        {
+          "id": "wet_skin",
+          "level": "review",
+          "title": "Skin is soggy and the wound is wet",
+          "text": "Review whether the dressing holds enough fluid and is changed often enough.",
+          "source": "Exploratory"
+        }
+      ],
+      "next_dressing": "2026-12-21",
       "assessments": [
         {
           "id": 10,
@@ -1675,6 +1945,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 0.75, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 50, "granulation": 50 },
+            "edges": "attached",
+            "skin": ["macerated"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam_border"], "compression": null, "pain_during": null, "actions": ["pain_relief"] },
+          "push": { "score": 14, "size": 9, "exudate": 2, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1753,6 +2034,8 @@
               [619.3, 483.0]
             ],
             "area_cm2": 11.15,
+            "length_cm": 4.33,
+            "width_cm": 3.54,
             "method": "pose",
             "source": "manual",
             "range90": [10.3, 12.09]
@@ -1800,6 +2083,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 0.5, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 50, "granulation": 50 },
+            "edges": "attached",
+            "skin": ["macerated"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam_border"], "compression": null, "pain_during": null, "actions": ["pain_relief"] },
+          "push": { "score": 14, "size": 9, "exudate": 2, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -1878,6 +2172,8 @@
               [615.4, 484.0]
             ],
             "area_cm2": 10.89,
+            "length_cm": 4.28,
+            "width_cm": 3.5,
             "method": "pose",
             "source": "manual",
             "range90": [9.99, 11.65]
@@ -1888,7 +2184,14 @@
             "values": { "scale_ratio": 1.0, "tilt_diff_deg": 0.11, "white_diff": 18.8 }
           },
           "compared_with": 10,
-          "change": { "p_smaller": 0.658, "verdict": "uncertain", "low": -0.133, "high": 0.08, "edge_mm_per_week": 0.16 }
+          "change": {
+            "p_smaller": 0.658,
+            "verdict": "uncertain",
+            "low": -0.133,
+            "high": 0.08,
+            "edge_mm_per_week": 0.16,
+            "basis": "same_person"
+          }
         },
         {
           "id": 12,
@@ -1929,6 +2232,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 1.0, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 55, "granulation": 45 },
+            "edges": "attached",
+            "skin": ["macerated"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam_border"], "compression": null, "pain_during": null, "actions": ["pain_relief"] },
+          "push": { "score": 14, "size": 9, "exudate": 2, "tissue": 3 },
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2007,6 +2321,8 @@
               [608.8, 483.4]
             ],
             "area_cm2": 10.21,
+            "length_cm": 4.14,
+            "width_cm": 3.38,
             "method": "pose",
             "source": "manual",
             "range90": [9.27, 11.05]
@@ -2017,7 +2333,14 @@
             "values": { "scale_ratio": 1.06, "tilt_diff_deg": 10.33, "white_diff": 11.6 }
           },
           "compared_with": 11,
-          "change": { "p_smaller": 0.829, "verdict": "uncertain", "low": -0.16, "high": 0.057, "edge_mm_per_week": 0.44 }
+          "change": {
+            "p_smaller": 0.829,
+            "verdict": "uncertain",
+            "low": -0.16,
+            "high": 0.057,
+            "edge_mm_per_week": 0.44,
+            "basis": "same_person"
+          }
         },
         {
           "id": 13,
@@ -2065,6 +2388,17 @@
             "ruler_length": null,
             "ruler_width": null
           },
+          "bed": {
+            "tissue": { "slough": 60, "granulation": 40 },
+            "edges": "attached",
+            "skin": ["macerated"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam_border"], "compression": null, "pain_during": null, "actions": ["pain_relief"] },
+          "push": { "score": 15, "size": 9, "exudate": 3, "tissue": 3 },
           "safety": {
             "action": "urgent",
             "text": "Possible infection with a NICE moderate to high-risk criterion. Needs a clinician today. If it cannot be diagnosed and treated safely at home, refer as an emergency.",
@@ -2146,6 +2480,8 @@
               [611.4, 482.6]
             ],
             "area_cm2": 9.79,
+            "length_cm": 4.05,
+            "width_cm": 3.31,
             "method": "pose",
             "source": "manual",
             "range90": [8.92, 10.67]
@@ -2156,7 +2492,14 @@
             "values": { "scale_ratio": 1.06, "tilt_diff_deg": 10.24, "white_diff": 7.3 }
           },
           "compared_with": 12,
-          "change": { "p_smaller": 0.666, "verdict": "uncertain", "low": -0.13, "high": 0.102, "edge_mm_per_week": 0.21 }
+          "change": {
+            "p_smaller": 0.666,
+            "verdict": "uncertain",
+            "low": -0.13,
+            "high": 0.102,
+            "edge_mm_per_week": 0.21,
+            "basis": "same_person"
+          }
         }
       ],
       "indicators": [
@@ -2199,6 +2542,34 @@
       "started_on": "2026-11-19",
       "active": true,
       "patient": { "id": 4, "code": "WL-0057", "name": "Samuel A.", "birth_year": 1966 },
+      "profile": {
+        "type": "diabetic_foot",
+        "category": null,
+        "abpi": null,
+        "abpi_on": null,
+        "leg": false,
+        "factors": ["diabetes", "neuropathy"],
+        "allergies": [],
+        "goal": "heal",
+        "dressing_days": 3
+      },
+      "prompts": [
+        {
+          "id": "foot_referral",
+          "level": "urgent",
+          "title": "Foot team referral not recorded",
+          "text": "An active diabetic foot problem should be referred within 1 working day.",
+          "source": "NICE NG19"
+        },
+        {
+          "id": "dressing",
+          "level": "review",
+          "title": "Dressing change 16 days late",
+          "text": "Planned every 3 days. It was due on 06 Dec.",
+          "source": "Care plan"
+        }
+      ],
+      "next_dressing": "2026-12-06",
       "assessments": [
         {
           "id": 14,
@@ -2294,6 +2665,17 @@
             "regions": 3
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 30, "granulation": 70 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["low_adherent"], "compression": null, "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2372,6 +2754,8 @@
               [584.3, 474.0]
             ],
             "area_cm2": 4.18,
+            "length_cm": 2.81,
+            "width_cm": 2.07,
             "method": "pose",
             "source": "manual",
             "range90": [3.7, 4.64]
@@ -2419,6 +2803,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 0.5, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 28, "granulation": 72 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["low_adherent"], "compression": null, "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2497,6 +2892,8 @@
               [580.8, 472.7]
             ],
             "area_cm2": 3.99,
+            "length_cm": 2.75,
+            "width_cm": 2.02,
             "method": "pose",
             "source": "manual",
             "range90": [3.55, 4.48]
@@ -2507,7 +2904,14 @@
             "values": { "scale_ratio": 1.0, "tilt_diff_deg": 0.09, "white_diff": 11.9 }
           },
           "compared_with": 14,
-          "change": { "p_smaller": 0.656, "verdict": "uncertain", "low": -0.202, "high": 0.127, "edge_mm_per_week": 0.25 }
+          "change": {
+            "p_smaller": 0.656,
+            "verdict": "uncertain",
+            "low": -0.202,
+            "high": 0.127,
+            "edge_mm_per_week": 0.25,
+            "basis": "same_person"
+          }
         },
         {
           "id": 16,
@@ -2581,6 +2985,17 @@
             "regions": 1
           },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 40, "granulation": 60 },
+            "edges": "attached",
+            "skin": ["callus"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["low_adherent"], "compression": null, "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2659,6 +3074,8 @@
               [590.1, 474.5]
             ],
             "area_cm2": 5.31,
+            "length_cm": 3.17,
+            "width_cm": 2.33,
             "method": "pose",
             "source": "manual",
             "range90": [4.72, 5.84]
@@ -2669,7 +3086,14 @@
             "values": { "scale_ratio": 1.06, "tilt_diff_deg": 0.36, "white_diff": 0.5 }
           },
           "compared_with": 15,
-          "change": { "p_smaller": 0.002, "verdict": "larger", "low": 0.133, "high": 0.563, "edge_mm_per_week": -1.66 }
+          "change": {
+            "p_smaller": 0.002,
+            "verdict": "larger",
+            "low": 0.133,
+            "high": 0.563,
+            "edge_mm_per_week": -1.66,
+            "basis": "same_person"
+          }
         }
       ],
       "indicators": [
@@ -2705,6 +3129,34 @@
       "started_on": "2026-12-06",
       "active": true,
       "patient": { "id": 5, "code": "WL-0063", "name": "Priya N.", "birth_year": 1972 },
+      "profile": {
+        "type": "unknown",
+        "category": null,
+        "abpi": null,
+        "abpi_on": null,
+        "leg": true,
+        "factors": ["smoking"],
+        "allergies": [],
+        "goal": "heal",
+        "dressing_days": 2
+      },
+      "prompts": [
+        {
+          "id": "full_assessment",
+          "level": "review",
+          "title": "Full assessment is overdue",
+          "text": "Day 16. A leg ulcer should have a full assessment, with ABPI, within 14 days.",
+          "source": "NWCSP (2024) leg ulcer recommendations"
+        },
+        {
+          "id": "pain_up",
+          "level": "review",
+          "title": "Pain went from 2 to 6",
+          "text": "A clear rise can be an early sign of infection.",
+          "source": "Exploratory. New pain is an IWII sign"
+        }
+      ],
+      "next_dressing": "2026-12-23",
       "assessments": [
         {
           "id": 17,
@@ -2745,6 +3197,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 1.0, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 30, "granulation": 70 },
+            "edges": "attached",
+            "skin": ["healthy"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": "mild", "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2823,6 +3286,8 @@
               [597.1, 454.8]
             ],
             "area_cm2": 5.97,
+            "length_cm": 3.34,
+            "width_cm": 2.5,
             "method": "pose",
             "source": "manual",
             "range90": [5.38, 6.52]
@@ -2855,6 +3320,17 @@
           },
           "suggestion": { "polygon": null, "agreement": 1.0, "trusted": false, "tissue": null, "regions": 0 },
           "observations": { "signs": [], "red_flags": [], "ruler_length": null, "ruler_width": null },
+          "bed": {
+            "tissue": { "slough": 25, "granulation": 75 },
+            "edges": "attached",
+            "skin": ["healthy"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": "mild", "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "none",
             "text": "No infection signs recorded.",
@@ -2934,6 +3410,17 @@
             "ruler_length": null,
             "ruler_width": null
           },
+          "bed": {
+            "tissue": { "slough": 40, "granulation": 60 },
+            "edges": "attached",
+            "skin": ["healthy"],
+            "odour": null,
+            "fluid": null,
+            "depth_mm": null,
+            "undermining_mm": null
+          },
+          "care": { "dressings": ["foam"], "compression": "mild", "pain_during": null, "actions": [] },
+          "push": null,
           "safety": {
             "action": "emergency",
             "text": "Meets a NICE high-risk criterion. If sepsis is suspected, arrange emergency care now, usually by 999 ambulance.",
@@ -3025,6 +3512,8 @@
               [593.3, 454.5]
             ],
             "area_cm2": 5.62,
+            "length_cm": 3.24,
+            "width_cm": 2.43,
             "method": "pose",
             "source": "manual",
             "range90": [5.07, 6.12]
@@ -3035,7 +3524,14 @@
             "values": { "scale_ratio": 1.0, "tilt_diff_deg": 0.05, "white_diff": 0.4 }
           },
           "compared_with": 17,
-          "change": { "p_smaller": 0.777, "verdict": "uncertain", "low": -0.178, "high": 0.074, "edge_mm_per_week": 0.18 }
+          "change": {
+            "p_smaller": 0.777,
+            "verdict": "uncertain",
+            "low": -0.178,
+            "high": 0.074,
+            "edge_mm_per_week": 0.18,
+            "basis": "same_person"
+          }
         }
       ],
       "indicators": [],
@@ -3089,6 +3585,88 @@
       "recent_surgery": { "level": "moderate", "label": "Surgery, trauma or invasive procedure in the last 6 weeks" },
       "new_arrhythmia": { "level": "moderate", "label": "New irregular heart rhythm" }
     }
+  },
+  "nursing": {
+    "types": {
+      "unknown": "Not yet known",
+      "venous_leg": "Venous leg ulcer",
+      "arterial_leg": "Arterial leg ulcer",
+      "mixed_leg": "Mixed leg ulcer",
+      "diabetic_foot": "Diabetic foot ulcer",
+      "pressure": "Pressure ulcer",
+      "surgical": "Surgical wound",
+      "trauma": "Injury",
+      "skin_tear": "Skin tear",
+      "moisture": "Moisture damage",
+      "other": "Other"
+    },
+    "factors": {
+      "diabetes": "Diabetes",
+      "arterial_disease": "Poor circulation",
+      "kidney_disease": "Kidney disease",
+      "smoking": "Smoking",
+      "low_mobility": "Limited mobility",
+      "poor_nutrition": "Poor nutrition",
+      "oedema": "Swollen legs",
+      "steroids": "Steroids or weak immunity",
+      "anaemia": "Anaemia",
+      "neuropathy": "Loss of feeling",
+      "incontinence": "Incontinence",
+      "previous_ulcer": "Had an ulcer before"
+    },
+    "allergies": {
+      "adhesive": "Adhesive",
+      "latex": "Latex",
+      "iodine": "Iodine",
+      "silver": "Silver",
+      "honey": "Honey or bee products",
+      "lanolin": "Lanolin"
+    },
+    "dressings": {
+      "low_adherent": "Low-adherent",
+      "foam": "Foam",
+      "foam_border": "Foam with adhesive border",
+      "alginate": "Alginate",
+      "gelling_fibre": "Gelling fibre",
+      "hydrocolloid": "Hydrocolloid",
+      "hydrogel": "Hydrogel",
+      "superabsorbent": "Superabsorbent",
+      "film": "Film",
+      "silver": "Silver",
+      "iodine": "Iodine",
+      "honey": "Honey",
+      "negative_pressure": "Negative pressure"
+    },
+    "compression": { "none": "None", "mild": "Mild, up to 20 mmHg", "strong": "Strong, over 20 mmHg" },
+    "tissue": {
+      "necrotic": "Black or brown, dead",
+      "slough": "Yellow, slough",
+      "granulation": "Red, granulating",
+      "epithelial": "Pink, new skin"
+    },
+    "skin": {
+      "healthy": "Healthy",
+      "macerated": "White and soggy",
+      "dry": "Dry or scaly",
+      "excoriated": "Raw or scratched",
+      "discoloured": "Darker or redder than usual",
+      "callus": "Hard skin",
+      "fragile": "Thin and fragile"
+    },
+    "edges": { "attached": "Flat and attached", "rolled": "Rolled", "undermined": "Undermined", "callused": "Hard rim" },
+    "odour": { "none": "None", "slight": "Slight", "strong": "Strong" },
+    "fluid": { "clear": "Clear or straw", "bloody": "Bloody", "cloudy": "Cloudy", "pus": "Thick, like pus" },
+    "actions": {
+      "swab": "Swab taken",
+      "refer_tvn": "Referred to tissue viability",
+      "refer_vascular": "Referred to vascular",
+      "refer_foot": "Referred to foot team",
+      "refer_gp": "Told the GP",
+      "refer_dietitian": "Referred to dietitian",
+      "pain_relief": "Pain relief discussed",
+      "advice": "Self-care advice given"
+    },
+    "categories": ["1", "2", "3", "4", "mucosal"]
   },
   "models": {
     "seg": {

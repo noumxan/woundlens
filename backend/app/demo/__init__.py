@@ -63,14 +63,32 @@ def fill(db: Session, w: Workspace, author: User) -> None:
     today = date.today()
     for p in snapshot():
         patient = Patient(workspace_id=w.id, code=p["code"], name=p["name"], birth_year=p["birth_year"])
-        episode = Episode(patient=patient, site=p["site"], started_on=today - timedelta(days=p["started_days_ago"]))
+        episode = Episode(
+            patient=patient,
+            site=p["site"],
+            started_on=today - timedelta(days=p["started_days_ago"]),
+            profile=p["profile"],
+        )
         for v in p["visits"]:
             a = Assessment(
                 episode=episode,
                 taken_on=today - timedelta(days=v["days_ago"]),
                 author=author,
                 notes="",
-                **{k: v[k] for k in ("exudate", "pain", "signs", "red_flags", "vitals", "ruler_length", "ruler_width")},
+                **{
+                    k: v[k]
+                    for k in (
+                        "exudate",
+                        "pain",
+                        "signs",
+                        "red_flags",
+                        "vitals",
+                        "bed",
+                        "care",
+                        "ruler_length",
+                        "ruler_width",
+                    )
+                },
             )
             a.image = Image(**v["image"])
             a.quality = QualityReport(**v["quality"])

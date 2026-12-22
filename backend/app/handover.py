@@ -2,10 +2,20 @@
 
 from __future__ import annotations
 
+from . import nursing
 from .models import Assessment
 
 
-def build(a: Assessment, out: dict, flags: list[dict]) -> dict:
+def _low(s: str) -> str:
+    return s[0].lower() + s[1:]
+
+
+def build(a: Assessment, out: dict, flags: list[dict], care_prompts: list[dict] = ()) -> dict:
+    profile, bed, care = a.episode.profile or {}, a.bed or {}, a.care or {}
+    kind = nursing.WOUND_TYPES[profile.get("type", "unknown")]
+    kind = "Wound, type not yet known" if profile.get("type", "unknown") == "unknown" else kind
+    if profile.get("category"):
+        kind += f" category {profile['category']}"
     p, s = a.episode.patient, out["safety"]
     first = next((x for x in a.episode.assessments if x.measurement), None)
     m = a.measurement
@@ -43,13 +53,36 @@ def build(a: Assessment, out: dict, flags: list[dict]) -> dict:
             "none": "Routine wound update. ",
         }[s["action"]]
         + f"{p.code}, {p.name}, {a.episode.site}, seen {a.taken_on:%d %b %Y}.",
-        "background": f"Wound recorded since {a.episode.started_on:%d %b %Y}, {len(a.episode.assessments)} assessments.",
+        "background": " ".join(
+            x
+            for x in (
+                f"{kind}, recorded since {a.episode.started_on:%d %b %Y}, {len(a.episode.assessments)} assessments.",
+                f"ABPI {profile['abpi']:.2f}." if profile.get("abpi") else "",
+                f"Relevant: {', '.join(nursing.FACTORS[k] for k in profile['factors']).lower()}."
+                if profile.get("factors")
+                else "",
+                f"Allergies: {', '.join(nursing.ALLERGIES[k] for k in profile['allergies']).lower()}."
+                if profile.get("allergies")
+                else "",
+            )
+            if x
+        ),
         "assessment": " ".join(
             x
             for x in (
                 f"Area {size}.{trend}",
                 f"Exudate {a.exudate}.",
                 f"Pain {a.pain}/10." if a.pain is not None else "",
+                f"Wound bed: {', '.join(f'{v}% {k}' for k, v in bed['tissue'].items())}." if bed.get("tissue") else "",
+                f"Surrounding skin: {', '.join(nursing.SKIN[k] for k in bed['skin']).lower()}."
+                if bed.get("skin")
+                else "",
+                f"Dressing: {', '.join(nursing.DRESSINGS[k][0] for k in care['dressings']).lower()}."
+                if care.get("dressings")
+                else "",
+                f"Compression: {_low(nursing.COMPRESSION[care['compression']])}."
+                if care.get("compression") not in (None, "none")
+                else "",
                 f"Signs: {', '.join(s['infection']['found']).lower()}."
                 if s["infection"]["found"]
                 else "No infection signs recorded.",
@@ -62,7 +95,14 @@ def build(a: Assessment, out: dict, flags: list[dict]) -> dict:
             if x
         ),
         "recommendation": " ".join(
-            [s["text"] if s["action"] != "none" else "", *[f["title"] + "." for f in flags if f["state"] == "raised"]]
+            [
+                s["text"] if s["action"] != "none" else "",
+                *[x["title"] + "." for x in care_prompts if x["level"] != "info"],
+                *[f["title"] + "." for f in flags if f["state"] == "raised"],
+                f"Done today: {', '.join(nursing.ACTIONS[k] for k in care['actions']).lower()}."
+                if care.get("actions")
+                else "",
+            ]
         ).strip()
         or "Continue the current plan.",
     }

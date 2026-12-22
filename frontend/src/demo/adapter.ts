@@ -1,5 +1,5 @@
 /** Answers API calls from bundled fictional data, so the app can be explored without a server. Changes last until the page is reloaded. */
-import type { Analysis, Assessment, Episode, Observations, PatientRow, Pt, Suggestion } from '../types'
+import type { Analysis, Assessment, Episode, Observations, PatientRow, Profile, Pt, Suggestion } from '../types'
 import { data } from './data'
 import { review } from './safety'
 
@@ -54,6 +54,13 @@ export async function demo(path: string, init: RequestInit & { json?: unknown } 
       }),
     }))
   if (p === '/models') return data.models
+  if (p === '/nursing/options') return data.nursing
+  if (p.endsWith('/profile')) {
+    const e = episodes.find((q) => q.id === id)!
+    e.profile = init.json as Profile
+    return structuredClone(e)
+  }
+  if (p.endsWith('/record')) return structuredClone(Object.assign(find(id), init.json))
   if (p === '/safety/options') return data.options
   if (/^\/episodes\/\d+$/.test(p)) return structuredClone(episodes.find((e) => e.id === id) ?? nope('Not found.'))
   if (p.endsWith('/outline')) return structuredClone(samples[sample].tap)

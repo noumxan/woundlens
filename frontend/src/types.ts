@@ -25,6 +25,7 @@ export interface Change {
   low: number
   high: number
   edge_mm_per_week: number | null
+  basis?: 'same_person' | 'same_model' | 'different_people'
 }
 export interface Forecast {
   days: number[]
@@ -52,7 +53,46 @@ export interface Discrepancy {
   text: string
   action: string
 }
+export interface Bed {
+  tissue?: Record<string, number>
+  edges?: string | null
+  skin?: string[]
+  odour?: string | null
+  fluid?: string | null
+  depth_mm?: number | null
+  undermining_mm?: number | null
+}
+export interface Care {
+  dressings?: string[]
+  compression?: string | null
+  pain_during?: number | null
+  actions?: string[]
+}
+export interface Profile {
+  type?: string
+  category?: string | null
+  abpi?: number | null
+  leg?: boolean
+  factors?: string[]
+  allergies?: string[]
+  goal?: string
+  dressing_days?: number | null
+}
+export interface CarePrompt {
+  id: string
+  level: 'urgent' | 'review' | 'info'
+  title: string
+  text: string
+  source: string
+}
+export type NursingOptions = Record<
+  'types' | 'factors' | 'allergies' | 'dressings' | 'compression' | 'tissue' | 'skin' | 'edges' | 'odour' | 'fluid' | 'actions',
+  Record<string, string>
+> & { categories: string[] }
 export interface Assessment {
+  bed?: Bed
+  care?: Care
+  push?: { score: number; size: number; exudate: number; tissue: number } | null
   id: number
   episode_id: number
   taken_on: string
@@ -66,6 +106,8 @@ export interface Assessment {
   measurement: {
     polygon: Pt[]
     area_cm2: number
+    length_cm?: number | null
+    width_cm?: number | null
     method: string
     source: string
     range90?: [number, number]
@@ -110,6 +152,9 @@ export interface Episode {
   started_on: string
   active: boolean
   patient: { id: number; code: string; name: string; birth_year: number }
+  profile: Profile
+  prompts: CarePrompt[]
+  next_dressing: string | null
   assessments: Assessment[]
   indicators: Indicator[]
   forecast: Forecast | null
@@ -126,6 +171,9 @@ export interface EpisodeRow {
   grades: string[]
   safety: Safety['action']
   raised: number
+  type: string
+  care: Pick<CarePrompt, 'id' | 'level' | 'title'>[]
+  next_dressing: string | null
   low_confidence: number
 }
 export interface PatientRow {

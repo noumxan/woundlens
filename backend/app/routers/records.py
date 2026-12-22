@@ -12,16 +12,16 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import discrepancy, handover, safety, storage
+from .. import discrepancy, handover, nursing, safety, storage
 from ..config import settings
 from ..db import get_db
 from ..evidence import measure, quality, segment
 from ..evidence.compare import compare
 from ..models import Assessment, Episode, GlassSession, Image, IndicatorEvent, Measurement, Patient, QualityReport, User
 from ..rules import RULES_VERSION
-from ..schemas import BoundaryIn, EpisodeIn, Exudate, ObservationsIn, PatientIn, TapIn
+from ..schemas import BoundaryIn, EpisodeIn, Exudate, ObservationsIn, PatientIn, ProfileIn, RecordIn, TapIn
 from ..security import audit, check_image_signature, current_user, require
-from ..service import assessment_out, episode_out, indicators
+from ..service import assessment_out, care_prompts, change_between, episode_out, indicators, reference
 
 router = APIRouter(prefix="/api", tags=["records"])
 
@@ -64,6 +64,7 @@ def patients(db: Session = Depends(get_db), user: User = Depends(current_user)):
         for e in p.episodes:
             last = e.assessments[-1] if e.assessments else None
             flags = indicators(e, date.today())
+            todo = care_prompts(e, date.today())
             eps.append(
                 {
                     "id": e.id,
@@ -75,6 +76,9 @@ def patients(db: Session = Depends(get_db), user: User = Depends(current_user)):
                     "areas": [a.measurement and round(a.measurement.area_cm2, 2) for a in e.assessments],
                     "grades": [a.quality.grade for a in e.assessments],
                     "safety": safety.review(last.signs, last.red_flags, last.vitals)["action"] if last else "none",
+                    "type": (e.profile or {}).get("type", "unknown"),
+                    "care": [{k: x[k] for k in ("id", "level", "title")} for x in todo if x["level"] != "info"],
+                    "next_dressing": last and nursing.next_dressing(last.taken_on, e.profile or {}),
                     "raised": sum(f["state"] == "raised" for f in flags),
                     "low_confidence": sum(f["state"] == "low_confidence" for f in flags),
                 }
@@ -212,6 +216,8 @@ def outline(aid: int, tap: TapIn, db: Session = Depends(get_db), user: User = De
     out = segment.outline_at(img, tap.x, tap.y, hide, a.quality.grade != "C")
     if out is None:
         raise HTTPException(503, "The boundary model is not installed.")
+    if out["trusted"] and not (a.quality.suggestion or {}).get("trusted"):
+        a.quality.suggestion = out  # kept so later visits can be compared through the same model
     audit(db, user, "outline_suggested", f"assessment:{aid}", agreement=out["agreement"], trusted=out["trusted"])
     db.commit()
     return out
@@ -279,6 +285,58 @@ def set_observations(
     return out
 
 
+@router.get("/nursing/options")
+def nursing_options(_: User = Depends(current_user)):
+    return nursing.options()
+
+
+@router.put("/episodes/{eid}/profile")
+def set_profile(
+    eid: int, body: ProfileIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+):
+    e = owned(db, Episode, eid, user)
+    before, after = (e.profile or {}).get("category"), body.category
+    rank = nursing.CATEGORIES
+    if before and after and 0 < rank[after] < rank[before]:
+        raise HTTPException(422, f"A category {before} pressure ulcer stays category {before} as it heals.")
+    e.profile = body.model_dump(mode="json")
+    audit(db, user, "profile_saved", f"episode:{eid}", type=body.type)
+    db.commit()
+    return episode_out(e, date.today())
+
+
+@router.put("/assessments/{aid}/record")
+def set_record(
+    aid: int, body: RecordIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+):
+    a = owned(db, Assessment, aid, user)
+    a.bed, a.care = body.bed.model_dump(mode="json"), body.care.model_dump(mode="json")
+    audit(db, user, "record_saved", f"assessment:{aid}", dressings=body.care.dressings, actions=body.care.actions)
+    db.commit()
+    return assessment_out(a)
+
+
+@router.get("/assessments/{aid}/patient-note")
+def patient_note(aid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """A page to hand to the patient, built only from what was recorded."""
+    a = owned(db, Assessment, aid, user)
+    e = a.episode
+    prev = reference([x for x in e.assessments if x.taken_on < a.taken_on])
+    out = assessment_out(a)
+    m = out["measurement"]
+    text = nursing.patient_note(
+        e.patient.name.split()[0],
+        e.site,
+        change_between(prev, a),
+        (m["length_cm"], m["width_cm"]) if m and a.quality.grade != "C" else None,
+        nursing.next_dressing(a.taken_on, e.profile or {}),
+        out["safety"]["action"],
+    )
+    audit(db, user, "patient_note_created", f"assessment:{aid}")
+    db.commit()
+    return {"text": text}
+
+
 @router.get("/safety/options")
 def safety_options():
     return {
@@ -292,7 +350,9 @@ def sbar(aid: int, db: Session = Depends(get_db), user: User = Depends(current_u
     a = owned(db, Assessment, aid, user)
     audit(db, user, "handover_created", f"assessment:{aid}")
     db.commit()
-    return handover.build(a, assessment_out(a), indicators(a.episode, date.today(), upto=a))
+    return handover.build(
+        a, assessment_out(a), indicators(a.episode, date.today(), upto=a), care_prompts(a.episode, date.today())
+    )
 
 
 @router.get("/compare/{first}/{second}")

@@ -11,6 +11,7 @@ from .db import Base, SessionLocal, engine
 from .evidence.phantom import make_scene, photograph
 from .models import Episode, Patient, User, Workspace
 from .routers.records import apply_boundary, store_assessment
+from .schemas import BedIn, CareIn, ProfileIn
 from .security import hasher
 
 PASSWORD = "woundlens-demo"
@@ -115,6 +116,28 @@ OBS = {
     },
 }
 
+PROFILES = {
+    "WL-0021": {
+        "type": "venous_leg", "abpi": 1.02, "factors": ["oedema", "previous_ulcer"], "allergies": ["latex"],
+        "dressing_days": 4,
+    },
+    "WL-0034": {"type": "pressure", "category": "3", "factors": ["low_mobility", "smoking"], "dressing_days": 3},
+    "WL-0042": {
+        "type": "pressure", "category": "3", "factors": ["incontinence", "low_mobility", "poor_nutrition"],
+        "allergies": ["adhesive"], "dressing_days": 3,
+    },
+    "WL-0057": {"type": "diabetic_foot", "factors": ["diabetes", "neuropathy"], "dressing_days": 3},
+    "WL-0063": {"type": "unknown", "leg": True, "factors": ["smoking"], "dressing_days": 2},
+}  # fmt: skip
+CARE = {
+    "WL-0021": {"dressings": ["low_adherent", "gelling_fibre"], "compression": "strong", "actions": ["advice"]},
+    "WL-0034": {"dressings": ["foam"], "actions": ["advice"]},
+    "WL-0042": {"dressings": ["foam_border"], "actions": ["pain_relief"]},
+    "WL-0057": {"dressings": ["low_adherent"]},
+    "WL-0063": {"dressings": ["foam"], "compression": "mild"},
+}
+SKIN = {"WL-0021": ["dry"], "WL-0034": ["callus"], "WL-0042": ["macerated"], "WL-0057": ["callus"]}
+
 
 def seed(db) -> None:
     team = Workspace(name="WoundLens demo team")
@@ -127,7 +150,7 @@ def seed(db) -> None:
     for code, name, born, site, tone, sd, ago, visits in CASES:
         p = Patient(workspace_id=team.id, code=code, name=name, birth_year=born)
         start = date.today() - timedelta(days=ago + visits[-1][0])
-        e = Episode(patient=p, site=site, started_on=start)
+        e = Episode(patient=p, site=site, started_on=start, profile=ProfileIn(**PROFILES[code]).model_dump(mode="json"))
         db.add(p)
         db.flush()
         for i, (day, cm2, slough, exudate, pain, shot) in enumerate(visits):
@@ -140,6 +163,11 @@ def seed(db) -> None:
                 apply_boundary(a, sh.wound_px[::step].tolist(), "manual")
             obs = OBS.get((code, i), {})
             a.signs, a.red_flags, a.vitals = obs.get("signs", []), obs.get("red_flags", []), obs.get("vitals", {})
+            s = round(slough * 100)
+            bed = BedIn(
+                tissue={"slough": s, "granulation": 100 - s}, skin=SKIN.get(code, ["healthy"]), edges="attached"
+            )
+            a.bed, a.care = bed.model_dump(mode="json"), CareIn(**CARE[code]).model_dump(mode="json")
             a.ruler_length, a.ruler_width = obs.get("ruler", (None, None))
             db.flush()
     db.commit()

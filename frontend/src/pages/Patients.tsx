@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, day } from '../api'
-import type { PatientRow } from '../types'
+import type { EpisodeRow, PatientRow } from '../types'
 import { ease, Grade, Icon } from '../ui/bits'
 import { HEAD } from '../ui/Safety'
 import { Spark } from '../ui/Trend'
@@ -17,10 +17,18 @@ export default function Patients() {
       .then(setRows)
       .catch((e) => setError(e.message))
   }, [])
+  const urgent = (e: EpisodeRow) => e.care.some((c) => c.level === 'urgent')
   const list = (rows ?? [])
     .flatMap((p) => p.episodes.map((e) => ({ p, e })))
-    .sort((a, b) => RANK[a.e.safety] - RANK[b.e.safety] || b.e.raised - a.e.raised || b.e.low_confidence - a.e.low_confidence)
-  const need = list.filter(({ e }) => e.safety !== 'none' || e.raised).length
+    .sort(
+      (a, b) =>
+        RANK[a.e.safety] - RANK[b.e.safety] ||
+        +urgent(b.e) - +urgent(a.e) ||
+        b.e.raised - a.e.raised ||
+        b.e.low_confidence - a.e.low_confidence,
+    )
+  const late = (e: EpisodeRow) => !!e.next_dressing && e.next_dressing < new Date().toLocaleDateString('en-CA')
+  const need = list.filter(({ e }) => e.safety !== 'none' || e.raised || e.care.length).length
   return (
     <>
       <header>
@@ -65,12 +73,21 @@ export default function Patients() {
               <div className="p-last">
                 <span className="small">{e.last_on ? `Seen ${day(e.last_on)}` : 'Not seen yet'}</span>
                 {e.last_grade && <Grade g={e.last_grade} />}
+                {e.next_dressing && (
+                  <span className={`small p-due ${late(e) ? 'late' : ''}`}>
+                    Dressing {late(e) ? 'was due' : 'due'} {day(e.next_dressing)}
+                  </span>
+                )}
               </div>
               <div className="p-flag">
-                {e.safety !== 'none' ? (
+                {e.safety === 'none' && urgent(e) ? (
+                  <span className="status urgent">{e.care.find((c) => c.level === 'urgent')!.title}</span>
+                ) : e.safety !== 'none' ? (
                   <span className={`status ${e.safety}`}>{HEAD[e.safety]}</span>
-                ) : e.raised ? (
-                  <span className="status review">{e.raised === 1 ? '1 thing to review' : `${e.raised} things to review`}</span>
+                ) : e.raised + e.care.length ? (
+                  <span className="status review">
+                    {e.raised + e.care.length === 1 ? '1 thing to review' : `${e.raised + e.care.length} things to review`}
+                  </span>
                 ) : e.low_confidence ? (
                   <span className="status weak">Retake the photo</span>
                 ) : (

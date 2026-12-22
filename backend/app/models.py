@@ -69,6 +69,7 @@ class Episode(Base):
     site: Mapped[str] = mapped_column(String(80))
     started_on: Mapped[date] = mapped_column(Date)
     active: Mapped[bool] = mapped_column(default=True)
+    profile: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # wound type, risks, plan
     patient: Mapped[Patient] = relationship(back_populates="episodes")
     assessments: Mapped[list["Assessment"]] = relationship(
         back_populates="episode", cascade="all, delete-orphan", order_by="Assessment.taken_on"
@@ -87,6 +88,8 @@ class Assessment(Base):
     signs: Mapped[list] = mapped_column(JSON, default=list)
     red_flags: Mapped[list] = mapped_column(JSON, default=list)
     vitals: Mapped[dict] = mapped_column(JSON, default=dict)
+    bed: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # tissue, edge, skin, depth, smell
+    care: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # dressings, compression, actions
     ruler_length: Mapped[float | None] = mapped_column(Float, nullable=True)
     ruler_width: Mapped[float | None] = mapped_column(Float, nullable=True)
     author_id: Mapped[int] = mapped_column(ForeignKey("users.id"))

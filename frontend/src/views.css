@@ -1003,8 +1003,6 @@ input[type='range'] {
 .ep-side {
   display: grid;
   gap: 28px;
-  position: sticky;
-  top: 100px;
 }
 .now {
   display: grid;
@@ -1627,4 +1625,159 @@ details summary {
   gap: 12px;
   border-top: 1px solid var(--line);
   padding-top: 20px;
+}
+
+/* nursing record */
+i.necrotic,
+.t-key i.necrotic {
+  background: #2f2a2b;
+}
+i.slough {
+  background: #e3bf62;
+}
+i.granulation {
+  background: #c9413b;
+}
+i.epithelial {
+  background: #f3b9b0;
+}
+.tissue-in {
+  display: grid;
+  gap: 18px;
+  padding-top: 6px;
+}
+.t-bar {
+  position: relative;
+  display: flex;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--soft);
+  touch-action: none;
+}
+.t-bar > i:first-child {
+  border-radius: 18px 0 0 18px;
+}
+.t-bar > i:nth-child(4) {
+  border-radius: 0 18px 18px 0;
+}
+.t-cut {
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  width: 44px;
+  margin-left: -22px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.t-cut::after {
+  content: '';
+  position: absolute;
+  inset: 0 17px;
+  border-radius: 9px;
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+.t-cut:focus-visible {
+  outline: none;
+}
+.t-cut:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.t-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 15px;
+}
+.t-key > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.t-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  flex: none;
+}
+.t-key .nil {
+  color: var(--faint);
+}
+.bed-hist {
+  display: grid;
+  gap: 14px;
+}
+.bed-hist > div {
+  display: flex;
+  gap: clamp(8px, 1.6vw, 20px);
+}
+.b-col {
+  flex: 1;
+  max-width: 96px;
+  display: grid;
+  gap: 6px;
+}
+.b-stack {
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--soft);
+}
+.b-stack i {
+  display: block;
+}
+.prompts {
+  display: grid;
+  gap: 12px;
+}
+.prompts li {
+  display: grid;
+  gap: 3px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+.prompts b {
+  font-size: 19px;
+  font-weight: 640;
+}
+.prompts .urgent {
+  background: var(--red-soft);
+}
+.prompts .urgent b {
+  color: var(--red);
+}
+.prompts .review {
+  background: var(--amber-soft);
+}
+.prompts .review b {
+  color: var(--amber);
+}
+.plan {
+  display: grid;
+  gap: 20px;
+}
+.facts.wide {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px 28px;
+}
+.p-due {
+  flex-basis: 100%;
+}
+.p-last {
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .app .bar .logo {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.p-due.late {
+  color: var(--amber);
 }

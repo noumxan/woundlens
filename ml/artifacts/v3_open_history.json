@@ -1,0 +1,27 @@
+{
+ "args": {
+  "name": "v3_open",
+  "mix": "open",
+  "encoder": "pvt_v2_b2",
+  "encoder_weights": "download",
+  "init": null,
+  "epochs": 14,
+  "per_epoch": 800,
+  "batch": 8,
+  "lr": 0.0008,
+  "seed": 0
+ },
+ "best_dev": 0.6554,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 1.3064,
+   "dev": {
+    "fuseg": 0.5276,
+    "lutseg": 0.7833,
+    "wseg": 0.5157
+   },
+   "sec": 356
+  }
+ ]
+}

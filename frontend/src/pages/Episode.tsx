@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { api, day, DEMO, pct } from '../api'
-import type { Assessment, Episode, User } from '../types'
+import type { Assessment, Episode, NursingOptions, Profile, User } from '../types'
 import { Grade, Icon, Segmented, Verdict } from '../ui/bits'
+import { BedHistory, ProfileForm, Prompts } from '../ui/Bed'
 import { ChangeCard } from '../ui/Certainty'
 import { Compare } from '../ui/Compare'
 import { Lens } from '../ui/Lens'
@@ -19,7 +20,15 @@ export default function EpisodePage() {
   const [error, setError] = useState('')
   const [pick, setPick] = useState(-1)
   const [view, setView] = useState<'evidence' | 'measure'>('evidence')
+  const [nur, setNur] = useState<NursingOptions | null>(null)
+  const [edit, setEdit] = useState<Profile | null>(null)
+  const [note, setNote] = useState('')
   const [mode, setMode] = useState<'lens' | 'compare' | 'rings'>('lens')
+  useEffect(() => {
+    api<NursingOptions>('/nursing/options')
+      .then(setNur)
+      .catch(() => {})
+  }, [])
   useEffect(() => {
     setE(null)
     api<Episode>(`/episodes/${id}`)
@@ -58,6 +67,28 @@ export default function EpisodePage() {
   const alarm = a?.safety.action === 'emergency' || a?.safety.action === 'urgent'
   const change = a?.measurement && prev?.measurement ? a.measurement.area_cm2 / prev.measurement.area_cm2 - 1 : null
   const blocked = evidence && a?.comparability?.label === 'not_comparable'
+  const saveProfile = async () => {
+    try {
+      setE(await api<Episode>(`/episodes/${e.id}/profile`, { method: 'PUT', json: edit }))
+      setEdit(null)
+      setNote('')
+    } catch (x) {
+      setNote((x as Error).message)
+    }
+  }
+  const leaflet = async () => {
+    const { text } = await api<{ text: string }>(`/assessments/${a!.id}/patient-note`)
+    const w = open('', '_blank')
+    if (!w) return
+    const d = w.document
+    d.title = 'Your wound today'
+    const s = d.createElement('style')
+    s.textContent =
+      'body{font:20px/1.55 system-ui,sans-serif;max-width:34em;margin:2.5em auto;padding:0 1.2em;color:#10303c;white-space:pre-line}'
+    d.head.append(s)
+    d.body.textContent = text
+    w.print()
+  }
   const save = async () => {
     const md = await api<string>(`/episodes/${e.id}/summary.md`, { text: true })
     const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }))
@@ -77,6 +108,11 @@ export default function EpisodePage() {
           {!DEMO && (
             <button className="btn sm ghost" onClick={save}>
               Export summary
+            </button>
+          )}
+          {!DEMO && a && (
+            <button className="btn sm ghost" onClick={leaflet}>
+              Patient note
             </button>
           )}
           {user?.role !== 'admin' && (
@@ -131,6 +167,7 @@ export default function EpisodePage() {
             {mode === 'compare' && !prev && (
               <p className="small">This is the first visit, so there is nothing to compare it with yet.</p>
             )}
+            {nur && <BedHistory visits={e.assessments} names={nur.tissue} />}
             <Trend points={points} evidence={evidence} onPick={setPick} picked={pick} forecast={ahead} />
             {ahead && (
               <p className="small">
@@ -197,6 +234,38 @@ export default function EpisodePage() {
               </ul>
             )}
             <dl className="facts">
+              {a.measurement?.length_cm && (
+                <div>
+                  <dt>Length and width</dt>
+                  <dd>
+                    {a.measurement.length_cm.toFixed(1)} by {a.measurement.width_cm!.toFixed(1)} cm
+                  </dd>
+                </div>
+              )}
+              {a.push && (
+                <div>
+                  <dt>PUSH score, 0 is healed and 17 is worst</dt>
+                  <dd>{a.push.score}</dd>
+                </div>
+              )}
+              {a.bed?.depth_mm != null && (
+                <div>
+                  <dt>Depth, by probe</dt>
+                  <dd>{a.bed.depth_mm} mm</dd>
+                </div>
+              )}
+              {nur && !!a.bed?.skin?.length && (
+                <div>
+                  <dt>Skin around it</dt>
+                  <dd>{a.bed.skin.map((k) => nur.skin[k].toLowerCase()).join(', ')}</dd>
+                </div>
+              )}
+              {nur && !!a.care?.dressings?.length && (
+                <div>
+                  <dt>Dressing</dt>
+                  <dd>{a.care.dressings.map((k) => nur.dressings[k].toLowerCase()).join(', ')}</dd>
+                </div>
+              )}
               <div>
                 <dt>Exudate</dt>
                 <dd>{a.exudate}</dd>
@@ -220,6 +289,12 @@ export default function EpisodePage() {
             </dl>
           </aside>
           <div className="ep-flags">
+            {evidence && e.prompts.length > 0 && (
+              <section>
+                <h2 className="h-sm">To do</h2>
+                <Prompts items={e.prompts} />
+              </section>
+            )}
             {!alarm && <SafetyBanner s={a.safety} />}
             {evidence && a.discrepancies.length > 0 && (
               <section>
@@ -237,6 +312,72 @@ export default function EpisodePage() {
                     ),
                   )}
                 </div>
+              </section>
+            )}
+            {nur && (
+              <section className="plan">
+                <h2 className="h-sm">Wound and care plan</h2>
+                {edit ? (
+                  <>
+                    <ProfileForm o={nur} e={{ ...e, profile: edit }} onChange={setEdit} />
+                    {note && (
+                      <p className="error" role="alert">
+                        {note}
+                      </p>
+                    )}
+                    <div className="chips">
+                      <button className="btn sm primary" onClick={saveProfile}>
+                        Save plan
+                      </button>
+                      <button className="btn sm ghost" onClick={() => setEdit(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <dl className="facts wide">
+                      <div>
+                        <dt>Type</dt>
+                        <dd>
+                          {nur.types[e.profile.type ?? 'unknown']}
+                          {e.profile.category && `, category ${e.profile.category}`}
+                        </dd>
+                      </div>
+                      {e.profile.abpi && (
+                        <div>
+                          <dt>ABPI</dt>
+                          <dd>{e.profile.abpi.toFixed(2)}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>Next dressing change</dt>
+                        <dd>{e.next_dressing ? day(e.next_dressing) : 'Not planned'}</dd>
+                      </div>
+                      {!!e.profile.factors?.length && (
+                        <div>
+                          <dt>Slows healing</dt>
+                          <dd>{e.profile.factors.map((k) => nur.factors[k].toLowerCase()).join(', ')}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>Allergies</dt>
+                        <dd>
+                          {e.profile.allergies?.length
+                            ? e.profile.allergies.map((k) => nur.allergies[k].toLowerCase()).join(', ')
+                            : 'None recorded'}
+                        </dd>
+                      </div>
+                    </dl>
+                    {user?.role !== 'admin' && (
+                      <div>
+                        <button className="btn sm ghost" onClick={() => setEdit(e.profile)}>
+                          Edit plan
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
               </section>
             )}
           </div>

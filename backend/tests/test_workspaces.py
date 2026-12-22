@@ -44,6 +44,7 @@ def test_other_workspace_gets_404_everywhere(client, auth, episode, visit, shoot
             f"/api/episodes/{episode}",
             f"/api/episodes/{episode}/summary.md",
             f"/api/assessments/{visit}/handover",
+            f"/api/assessments/{visit}/patient-note",
             f"/api/compare/{visit}/{visit}",
         ):
             assert client.get(path, headers=h).status_code == 404, path
@@ -55,6 +56,8 @@ def test_other_workspace_gets_404_everywhere(client, auth, episode, visit, shoot
         ("post", f"/api/assessments/{visit}/outline", {"json": {"x": 5, "y": 5}}),
         ("put", f"/api/assessments/{visit}/boundary", {"json": boundary}),
         ("put", f"/api/assessments/{visit}/observations", {"json": {"signs": [], "red_flags": []}}),
+        ("put", f"/api/episodes/{episode}/profile", {"json": {}}),
+        ("put", f"/api/assessments/{visit}/record", {"json": {}}),
         ("post", f"/api/glass/sessions?episode_id={episode}", {}),
     ]:
         r = client.request(method, path, headers=h, **kw)
@@ -71,7 +74,7 @@ def test_every_record_route_was_covered():
     assert len(paths) == KNOWN, sorted(paths)
 
 
-KNOWN = 10
+KNOWN = 13
 
 
 def test_same_patient_code_in_two_workspaces(client, auth, episode):

@@ -1,0 +1,259 @@
+{
+ "method": "SIFT, ratio test 0.72, one similarity transform",
+ "min_inliers": 12,
+ "crops": 930,
+ "held_out_photos_checked": 367,
+ "crops_without_enough_texture_to_check": 119,
+ "crops_matching_a_held_out_photo": 32,
+ "matches": {
+  "azh/Test/Test/P/15_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0887.png",
+   109
+  ],
+  "azh/Train/Train/BG/33.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0917.png",
+   15
+  ],
+  "azh/Train/Train/BG/40.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0974.png",
+   15
+  ],
+  "azh/Train/Train/D/122_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0278.png",
+   26
+  ],
+  "azh/Train/Train/D/122_1.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0278.png",
+   58
+  ],
+  "azh/Train/Train/D/13_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0076.png",
+   69
+  ],
+  "azh/Train/Train/D/16_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0528.png",
+   31
+  ],
+  "azh/Train/Train/D/21_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0466.png",
+   19
+  ],
+  "azh/Train/Train/D/50_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0126.png",
+   22
+  ],
+  "azh/Train/Train/D/54_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0949.png",
+   18
+  ],
+  "azh/Train/Train/D/57_0.jpg": [
+   "DFUTissueSegNet/DFUTissue/Labeled/Padded/Images/Test/0927.png",
+   86
+  ],
+  "azh/Train/Train/D/76_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0399.png",
+   30
+  ],
+  "azh/Train/Train/D/93_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0693.png",
+   22
+  ],
+  "azh/Train/Train/D/99_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0757.png",
+   64
+  ],
+  "azh/Train/Train/P/10_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0845.png",
+   80
+  ],
+  "azh/Train/Train/P/10_1.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0845.png",
+   163
+  ],
+  "azh/Train/Train/P/10_2.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0845.png",
+   170
+  ],
+  "azh/Train/Train/P/10_3.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0845.png",
+   71
+  ],
+  "azh/Train/Train/P/5_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0565.png",
+   168
+  ],
+  "azh/Train/Train/P/6_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0451.png",
+   64
+  ],
+  "azh/Train/Train/P/6_1.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0451.png",
+   49
+  ],
+  "azh/Train/Train/P/7_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0898.png",
+   130
+  ],
+  "azh/Train/Train/P/7_1.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0898.png",
+   68
+  ],
+  "azh/Train/Train/P/97_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0608.png",
+   102
+  ],
+  "azh/Train/Train/P/9_0.jpg": [
+   "DFUTissueSegNet/DFUTissue/Labeled/Padded/Images/Test/0961.png",
+   68
+  ],
+  "azh/Train/Train/S/11_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0946.png",
+   98
+  ],
+  "azh/Train/Train/S/11_2.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0946.png",
+   38
+  ],
+  "azh/Train/Train/S/12_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0326.png",
+   202
+  ],
+  "azh/Train/Train/S/96_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0605.png",
+   58
+  ],
+  "azh/Train/Train/V/19_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/validation/images/0591.png",
+   20
+  ],
+  "azh/Train/Train/V/60_0.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0368.png",
+   50
+  ],
+  "azh/Train/Train/V/60_1.jpg": [
+   "wound-segmentation/data/Foot Ulcer Segmentation Challenge/train/images/0368.png",
+   25
+  ]
+ },
+ "unchecked": [
+  "azh/Test/Test/BG/77.jpg",
+  "azh/Test/Test/BG/78.jpg",
+  "azh/Test/Test/BG/79.jpg",
+  "azh/Test/Test/BG/85.jpg",
+  "azh/Test/Test/D/52_0.jpg",
+  "azh/Test/Test/D/82_0.jpg",
+  "azh/Test/Test/N/100.jpg",
+  "azh/Test/Test/N/77.jpg",
+  "azh/Test/Test/N/78.jpg",
+  "azh/Test/Test/N/79.jpg",
+  "azh/Test/Test/N/80.jpg",
+  "azh/Test/Test/N/83.jpg",
+  "azh/Test/Test/N/85.jpg",
+  "azh/Test/Test/N/89.jpg",
+  "azh/Test/Test/N/90.jpg",
+  "azh/Test/Test/N/91.jpg",
+  "azh/Test/Test/N/92.jpg",
+  "azh/Test/Test/N/93.jpg",
+  "azh/Test/Test/N/94.jpg",
+  "azh/Test/Test/N/95.jpg",
+  "azh/Test/Test/N/96.jpg",
+  "azh/Test/Test/N/97.jpg",
+  "azh/Test/Test/N/98.jpg",
+  "azh/Test/Test/N/99.jpg",
+  "azh/Test/Test/P/59_0.jpg",
+  "azh/Test/Test/P/82_3.jpg",
+  "azh/Test/Test/S/76_3.jpg",
+  "azh/Test/Test/V/37_2.jpg",
+  "azh/Test/Test/V/37_3.jpg",
+  "azh/Test/Test/V/53_0.jpg",
+  "azh/Train/Train/BG/14.jpg",
+  "azh/Train/Train/BG/18.jpg",
+  "azh/Train/Train/BG/21.jpg",
+  "azh/Train/Train/BG/22.jpg",
+  "azh/Train/Train/BG/27.jpg",
+  "azh/Train/Train/BG/31.jpg",
+  "azh/Train/Train/BG/37.jpg",
+  "azh/Train/Train/BG/38.jpg",
+  "azh/Train/Train/BG/39.jpg",
+  "azh/Train/Train/BG/41.jpg",
+  "azh/Train/Train/BG/43.jpg",
+  "azh/Train/Train/BG/5.jpg",
+  "azh/Train/Train/BG/64.jpg",
+  "azh/Train/Train/BG/7.jpg",
+  "azh/Train/Train/BG/70.jpg",
+  "azh/Train/Train/D/131_0.jpg",
+  "azh/Train/Train/D/55_1.jpg",
+  "azh/Train/Train/N/1.jpg",
+  "azh/Train/Train/N/10.jpg",
+  "azh/Train/Train/N/11.jpg",
+  "azh/Train/Train/N/12.jpg",
+  "azh/Train/Train/N/13.jpg",
+  "azh/Train/Train/N/14.jpg",
+  "azh/Train/Train/N/15.jpg",
+  "azh/Train/Train/N/16.jpg",
+  "azh/Train/Train/N/17.jpg",
+  "azh/Train/Train/N/18.jpg",
+  "azh/Train/Train/N/19.jpg",
+  "azh/Train/Train/N/2.jpg",
+  "azh/Train/Train/N/20.jpg",
+  "azh/Train/Train/N/21.jpg",
+  "azh/Train/Train/N/22.jpg",
+  "azh/Train/Train/N/23.jpg",
+  "azh/Train/Train/N/24.jpg",
+  "azh/Train/Train/N/25.jpg",
+  "azh/Train/Train/N/26.jpg",
+  "azh/Train/Train/N/27.jpg",
+  "azh/Train/Train/N/28.jpg",
+  "azh/Train/Train/N/29.jpg",
+  "azh/Train/Train/N/3.jpg",
+  "azh/Train/Train/N/30.jpg",
+  "azh/Train/Train/N/31.jpg",
+  "azh/Train/Train/N/32.jpg",
+  "azh/Train/Train/N/34.jpg",
+  "azh/Train/Train/N/35.jpg",
+  "azh/Train/Train/N/36.jpg",
+  "azh/Train/Train/N/38.jpg",
+  "azh/Train/Train/N/4.jpg",
+  "azh/Train/Train/N/40.jpg",
+  "azh/Train/Train/N/43.jpg",
+  "azh/Train/Train/N/44.jpg",
+  "azh/Train/Train/N/46.jpg",
+  "azh/Train/Train/N/48.jpg",
+  "azh/Train/Train/N/5.jpg",
+  "azh/Train/Train/N/50.jpg",
+  "azh/Train/Train/N/51.jpg",
+  "azh/Train/Train/N/52.jpg",
+  "azh/Train/Train/N/54.jpg",
+  "azh/Train/Train/N/56.jpg",
+  "azh/Train/Train/N/57.jpg",
+  "azh/Train/Train/N/59.jpg",
+  "azh/Train/Train/N/6.jpg",
+  "azh/Train/Train/N/60.jpg",
+  "azh/Train/Train/N/61.jpg",
+  "azh/Train/Train/N/63.jpg",
+  "azh/Train/Train/N/64.jpg",
+  "azh/Train/Train/N/65.jpg",
+  "azh/Train/Train/N/66.jpg",
+  "azh/Train/Train/N/67.jpg",
+  "azh/Train/Train/N/68.jpg",
+  "azh/Train/Train/N/69.jpg",
+  "azh/Train/Train/N/70.jpg",
+  "azh/Train/Train/N/71.jpg",
+  "azh/Train/Train/N/72.jpg",
+  "azh/Train/Train/N/73.jpg",
+  "azh/Train/Train/N/74.jpg",
+  "azh/Train/Train/N/8.jpg",
+  "azh/Train/Train/N/9.jpg",
+  "azh/Train/Train/P/38_0.jpg",
+  "azh/Train/Train/P/47_0.jpg",
+  "azh/Train/Train/P/48_3.jpg",
+  "azh/Train/Train/S/11_1.jpg",
+  "azh/Train/Train/S/20_1.jpg",
+  "azh/Train/Train/S/77_0.jpg",
+  "azh/Train/Train/S/89_0.jpg",
+  "azh/Train/Train/V/141_1.jpg",
+  "azh/Train/Train/V/4_0.jpg",
+  "azh/Train/Train/V/5_1.jpg",
+  "azh/Train/Train/V/98_1.jpg"
+ ]
+}

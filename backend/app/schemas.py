@@ -1,8 +1,21 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .nursing import (
+    ACTIONS,
+    ALLERGIES,
+    COMPRESSION,
+    DRESSINGS,
+    EDGES,
+    FACTORS,
+    FLUID,
+    ODOUR,
+    SKIN,
+    TISSUES,
+    WOUND_TYPES,
+)
 from .safety import ALL_SIGNS, RED_FLAGS
 
 Exudate = Literal["none", "light", "moderate", "heavy"]
@@ -72,6 +85,85 @@ class ObservationsIn(BaseModel):
                 "acvpu",
             }
         )
+
+
+def _known(values: list[str], allowed: dict, what: str) -> list[str]:
+    if set(values) - set(allowed):
+        raise ValueError(f"Unknown {what}.")
+    return sorted(set(values))
+
+
+class ProfileIn(BaseModel):
+    """The wound and the person around it. Changes rarely."""
+
+    type: str = "unknown"
+    category: Literal["1", "2", "3", "4", "mucosal"] | None = None
+    abpi: float | None = Field(default=None, ge=0.1, le=2.0)
+    abpi_on: date | None = None
+    leg: bool = False
+    factors: list[str] = Field(default=[], max_length=20)
+    allergies: list[str] = Field(default=[], max_length=10)
+    goal: Literal["heal", "comfort"] = "heal"
+    dressing_days: int | None = Field(default=None, ge=1, le=14)
+
+    @model_validator(mode="after")
+    def check(self):
+        _known([self.type], WOUND_TYPES, "wound type")
+        self.factors = _known(self.factors, FACTORS, "risk factor")
+        self.allergies = _known(self.allergies, ALLERGIES, "allergy")
+        if self.category and self.type != "pressure":
+            raise ValueError("A category is only for pressure ulcers.")
+        return self
+
+
+class BedIn(BaseModel):
+    """What the wound looks like today, as the nurse judges it."""
+
+    tissue: dict[str, int] = {}
+    edges: str | None = None
+    skin: list[str] = Field(default=[], max_length=10)
+    odour: str | None = None
+    fluid: str | None = None
+    depth_mm: int | None = Field(default=None, ge=0, le=150)
+    undermining_mm: int | None = Field(default=None, ge=0, le=150)
+
+    @model_validator(mode="after")
+    def check(self):
+        _known(list(self.tissue), TISSUES, "tissue")
+        self.tissue = {k: v for k, v in self.tissue.items() if v}
+        if any(v < 0 for v in self.tissue.values()) or (self.tissue and sum(self.tissue.values()) != 100):
+            raise ValueError("Tissue shares must add up to 100%.")
+        self.skin = _known(self.skin, SKIN, "skin finding")
+        for v, allowed, what in (
+            (self.edges, EDGES, "edge"),
+            (self.odour, ODOUR, "smell"),
+            (self.fluid, FLUID, "fluid"),
+        ):
+            if v is not None:
+                _known([v], allowed, what)
+        return self
+
+
+class CareIn(BaseModel):
+    """What was done at this visit."""
+
+    dressings: list[str] = Field(default=[], max_length=5)
+    compression: str | None = None
+    pain_during: int | None = Field(default=None, ge=0, le=10)
+    actions: list[str] = Field(default=[], max_length=10)
+
+    @model_validator(mode="after")
+    def check(self):
+        self.dressings = _known(self.dressings, DRESSINGS, "dressing")
+        self.actions = _known(self.actions, ACTIONS, "action")
+        if self.compression is not None:
+            _known([self.compression], COMPRESSION, "compression")
+        return self
+
+
+class RecordIn(BaseModel):
+    bed: BedIn = BedIn()
+    care: CareIn = CareIn()
 
 
 class StudyIn(BaseModel):

@@ -31,10 +31,16 @@ class Up(nn.Module):
 
 class WoundUNet(nn.Module):
     def __init__(self, classes: int = 1, encoder_weights: str | None = None, encoder: str = "mobilenetv2_100"):
-        """encoder_weights: a local file, "download" to let timm fetch them, or None for random."""
+        """encoder_weights: a local file, "file:<path>" for original release files, "download", or None for random."""
         super().__init__()
-        self.enc = timm.create_model(encoder, features_only=True, pretrained=encoder_weights == "download")
-        if encoder_weights and encoder_weights != "download":
+        release = encoder_weights and encoder_weights.startswith("file:")
+        self.enc = timm.create_model(
+            encoder,
+            features_only=True,
+            pretrained=encoder_weights == "download" or bool(release),
+            **({"pretrained_cfg_overlay": {"file": encoder_weights[5:]}} if release else {}),
+        )
+        if encoder_weights and encoder_weights != "download" and not release:
             missing, _ = self.enc.load_state_dict(torch.load(encoder_weights, map_location="cpu"), strict=False)
             if missing:
                 raise RuntimeError(f"encoder weights do not fit: {missing[:3]}")

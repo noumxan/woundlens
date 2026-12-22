@@ -26,6 +26,37 @@ ERRORS = {
     "focal": 0.08,  # relative error in the assumed focal length
     "plane_deg": 2.5,  # marker not lying perfectly in the wound's plane
 }
+# How far one clinician's edge sits from another's, as a share of the wound's own size. Measured, not assumed:
+# five clinicians, 46 photos, LUTSeg (CC BY 4.0), see ml/expert_agreement.py.
+BETWEEN_PEOPLE = np.array(
+    [
+        -0.1978,
+        -0.0871,
+        -0.0493,
+        -0.0374,
+        -0.0279,
+        -0.0186,
+        -0.0146,
+        -0.0102,
+        -0.0059,
+        -0.0016,
+        -0.0000,
+        0.0000,
+        -0.0000,
+        -0.0000,
+        0.0000,
+        0.0016,
+        0.0059,
+        0.0102,
+        0.0146,
+        0.0186,
+        0.0279,
+        0.0374,
+        0.0493,
+        0.0871,
+        0.1978,
+    ]
+)
 DRAWS = 400
 
 
@@ -34,8 +65,8 @@ def _seed(polygon: np.ndarray, corners: np.ndarray) -> np.random.Generator:
     return np.random.default_rng(int(abs(polygon.sum() * 1000 + corners.sum() * 10)) % 2**32)
 
 
-def draws(polygon: list, corners: list, shape: tuple[int, int], n: int = DRAWS) -> np.ndarray:
-    """Plausible true areas in cm²."""
+def draws(polygon: list, corners: list, shape: tuple[int, int], n: int = DRAWS, people: bool = False) -> np.ndarray:
+    """Plausible true areas in cm². `people` adds the measured difference between two clinicians."""
     p, c = np.asarray(polygon, float), np.asarray(corners, float)
     rng = _seed(p, c)
     mm = to_mm(p, c, shape)
@@ -55,7 +86,9 @@ def draws(polygon: list, corners: list, shape: tuple[int, int], n: int = DRAWS) 
     shift = rng.normal(0, ERRORS["trace_bias_mm"], n) + rng.normal(
         0, ERRORS["trace_noise_mm"] / math.sqrt(max(6, k / 4)), n
     )
-    return np.maximum(0.01, area * scale + shift * perimeter) / 100
+    if people:
+        shift = shift + rng.choice(BETWEEN_PEOPLE, n) * math.sqrt(area)
+    return np.maximum(0.05 * area, area * scale + shift * perimeter) / 100
 
 
 def _tilt(c: np.ndarray, shape) -> float:
