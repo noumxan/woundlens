@@ -3870,6 +3870,24 @@
       "median_width": 0.17,
       "false_change_rate": { "certainty": 0.013, "ten_percent_rule": 0.107 },
       "detects_true_shrinkage": { "10%": 0.4, "20%": 0.8, "30%": 0.953 }
+    },
+    "expert": {
+      "source": "LUTSeg gold standard, CC BY 4.0, Sanchez et al. (2026)",
+      "photos": 46,
+      "patients": 9,
+      "clinicians": "0.5",
+      "pair_dice_mean": 0.814,
+      "pair_dice_ci95": [0.7788, 0.8447],
+      "same_wound_same_day": { "median_area_difference": 0.188, "share_over_10_percent": 0.689, "share_over_20_percent": 0.471 },
+      "log_area_sd": { "personal_habit": 0.103, "everything_else": 0.345, "everything_else_robust": 0.222 },
+      "edge_offset_share_of_root_area_robust_sd": 0.0232,
+      "two_clinicians_no_real_change": { "ten_percent_rule_says_changed": 0.689, "certainty_says_changed": 0.089 },
+      "two_clinicians_true_shrinkage_found": { "20%": 0.07, "30%": 0.089, "50%": 0.213 },
+      "edge_offset_quantiles": [
+        -0.1978, -0.0871, -0.0493, -0.0374, -0.0279, -0.0186, -0.0146, -0.0102, -0.0059, -0.0016, -0.0, 0.0, -0.0, -0.0, 0.0,
+        0.0016, 0.0059, 0.0102, 0.0146, 0.0186, 0.0279, 0.0374, 0.0493, 0.0871, 0.1978
+      ],
+      "habits": { "clinician 1": -0.172, "clinician 2": 0.121, "clinician 3": 0.044, "clinician 4": 0.049, "clinician 5": -0.017 }
     }
   },
   "samples": [

@@ -1,3 +1,4 @@
+import { Five } from '../ui/Five'
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -576,7 +577,17 @@ export default function Landing() {
         </Rise>
         <Doubled />
       </section>
-      <Seam from={C.gauze} to={C.mint} flip />
+      <Seam from={C.gauze} to={C.chart} flip />
+
+      <section className="sec bg-chart">
+        <Rise>
+          <h2>
+            Five clinicians. One wound. Five <em>sizes.</em>
+          </h2>
+        </Rise>
+        <Five />
+      </section>
+      <Seam from={C.chart} to={C.mint} />
 
       <section className="sec bg-mint">
         <Rise>
@@ -610,7 +621,7 @@ export default function Landing() {
       <section className="sec bg-curtain">
         <Rise>
           <h2>
-            One visit. Six steps. <em>Gloves on.</em>
+            One visit, start to finish. <em>Gloves on.</em>
           </h2>
         </Rise>
         <VisitDemo />

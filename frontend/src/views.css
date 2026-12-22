@@ -1781,3 +1781,42 @@ i.epithelial {
 .p-due.late {
   color: var(--amber);
 }
+
+.five {
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.five svg {
+  width: 100%;
+  max-height: 62vh;
+  overflow: visible;
+}
+.five > div {
+  display: grid;
+  gap: 16px;
+}
+.five-pick {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.five-pick button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 8px;
+  border-radius: 14px;
+  min-height: 44px;
+}
+.five-pick button:hover,
+.five-pick button[aria-pressed='true'] {
+  background: var(--soft);
+}
+.five-pick span {
+  font: 640 clamp(26px, 3.4vw, 46px) / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+.five-pick small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
