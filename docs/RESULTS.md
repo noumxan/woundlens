@@ -8,6 +8,8 @@ Every number comes from a file in `ml/artifacts`. Re-run the scripts to reproduc
 |---|---|---|
 | Wound edge, held-out FUSeg | 200 | Mean Dice 0.837 (95% CI 0.808 to 0.864), pooled Dice 0.910 |
 | Wound edge, Medetec, never trained on | 38 | Mean Dice 0.671 (0.586 to 0.750), recall only 0.48 |
+| Main wound, automatic then one tap, FUSeg | 195 | Mean Dice 0.845, then 0.880. Gain 0.035 (0.013 to 0.058). Outlines under 0.5 halve, 9.2% to 4.6% |
+| Main wound, automatic then one tap, Medetec | 38 | Mean Dice 0.668, then 0.696. Gain 0.028 (0.007 to 0.051) |
 | Spotting its own bad outlines | 200 | AUROC 0.893. Accepts 62.5% of photos, mean Dice 0.914 on those |
 | Darker against lighter skin | 54, 116 | Mean Dice 0.786 (0.717 to 0.846) against 0.880 (0.855 to 0.901) |
 | 90% area range, FUSeg | 122 | Held the expert area 91.8% of the time |
@@ -20,6 +22,10 @@ Three things to raise yourself before an examiner does:
 1. FUSeg's official test masks are private. These are the public validation photos, so do not compare with the leaderboard.
 2. The skin tone groups come from uncontrolled photos, so treat the gap as a warning sign and not a measurement of it.
 3. Faults in the quality test were added by software.
+
+4. The taps were simulated: a point inside the expert outline, moved at random. Nurses may tap less well. Zoom levels were set on development photos before the test photos were scored.
+
+**An experiment that did not work.** A second version was trained with close-up crops and with skin darkened by software, to fix the two weakest results. On development photos it reached 0.834 against 0.836 for the first version, so the first version stayed and the second was never run on the test photos. More varied real photos are the likelier fix.
 
 Two findings about the data:
 

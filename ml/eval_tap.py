@@ -57,7 +57,11 @@ def score(pairs: list, seed: int = 0) -> dict:
         if T["trusted"]:
             trusted.append(tap[-1])
     auto, tap = np.array(auto), np.array(tap)
-    row = lambda v: {"dice_mean": round(float(v.mean()), 4), "dice_ci95": bootstrap_ci(v), "missed_under_0.5": round(float((v < 0.5).mean()), 3)}
+    row = lambda v: {
+        "dice_mean": round(float(v.mean()), 4),
+        "dice_ci95": bootstrap_ci(v),
+        "missed_under_0.5": round(float((v < 0.5).mean()), 3),
+    }
     return {
         "n": len(auto),
         "automatic": {**row(auto), "outline_found": found[0]},
@@ -76,6 +80,12 @@ if __name__ == "__main__":
     if a.split == "dev":
         print(json.dumps(score(splits["dev"]), indent=1))
     else:
-        out = {"tap": "simulated", "windows": S.WINDOWS, "dev": score(splits["dev"]), "test": score(splits["test"]), "external": score(splits["external"])}
+        out = {
+            "tap": "simulated",
+            "windows": S.WINDOWS,
+            "dev": score(splits["dev"]),
+            "test": score(splits["test"]),
+            "external": score(splits["external"]),
+        }
         (ROOT / "ml/artifacts/tap_metrics.json").write_text(json.dumps(out, indent=1))
         print(json.dumps(out, indent=1))

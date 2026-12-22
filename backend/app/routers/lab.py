@@ -33,7 +33,7 @@ def study_open() -> None:
 def model_metrics():
     """Measured results as written by the ml/ scripts. Nothing here is typed in by hand."""
     out = {}
-    for name in ("seg", "tissue", "quality", "phantom", "certainty"):
+    for name in ("seg", "tap", "tissue", "quality", "phantom", "certainty"):
         p = settings.metrics_dir / f"{name}_metrics.json"
         out[name] = json.loads(p.read_text()) if p.exists() else None
     return out

@@ -134,7 +134,7 @@ export default function Lab() {
                 <p>
                   {s.suggestion.polygon
                     ? `Outline found. Self-check ${Math.round(s.suggestion.agreement * 100)}%, ${s.suggestion.trusted ? 'consistent enough to suggest' : 'too inconsistent to suggest'}.`
-                    : 'No wound outline found.'}
+                    : 'No wound outline found. In a visit, one tap on the wound zooms in and tries again.'}
                 </p>
               ) : (
                 <p className="small">The boundary model is not installed.</p>
@@ -195,6 +195,30 @@ export default function Lab() {
                   near-copies of test photos.
                 </p>
               )}
+            </section>
+          )}
+          {m.tap && (
+            <section>
+              <h2 className="h-sm">One tap on the wound</h2>
+              <Table
+                head={['Photos', 'Number', 'Automatic', 'After one tap', 'Gain, 95% interval']}
+                rows={(
+                  [
+                    ['FUSeg, held out', m.tap.test],
+                    ['Medetec, external', m.tap.external],
+                  ] as [string, any][]
+                ).map(([k, v]) => [
+                  k,
+                  v.n,
+                  n2(v.automatic.dice_mean),
+                  n2(v.one_tap.dice_mean),
+                  v.gain.dice_ci95.map((x: number) => '+' + x.toFixed(3)).join(' to '),
+                ])}
+              />
+              <p className="small">
+                Mean Dice on the largest wound in each photo. The taps were simulated near the middle of the wound. Real taps
+                still need testing.
+              </p>
             </section>
           )}
           {m.quality && (

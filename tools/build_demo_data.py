@@ -34,13 +34,25 @@ with SessionLocal() as db:
             visits.append(
                 {
                     "days_ago": (today - a.taken_on).days,
-                    **{k: getattr(a, k) for k in ("exudate", "pain", "signs", "red_flags", "vitals", "ruler_length", "ruler_width")},
+                    **{
+                        k: getattr(a, k)
+                        for k in ("exudate", "pain", "signs", "red_flags", "vitals", "ruler_length", "ruler_width")
+                    },
                     "image": {k: getattr(a.image, k) for k in ("sha256", "dhash", "width", "height")},
                     "quality": {k: getattr(a.quality, k) for k in ("grade", "report", "suggestion")},
                     "measurement": m and {k: getattr(m, k) for k in ("polygon", "area_cm2", "method", "source")},
                 }
             )
-        rows.append({"code": p.code, "name": p.name, "birth_year": p.birth_year, "site": e.site, "started_days_ago": (today - e.started_on).days, "visits": visits})
+        rows.append(
+            {
+                "code": p.code,
+                "name": p.name,
+                "birth_year": p.birth_year,
+                "site": e.site,
+                "started_days_ago": (today - e.started_on).days,
+                "visits": visits,
+            }
+        )
 shutil.copytree(f"{tmp}/images", out / "photos")
 (out / "snapshot.json").write_text(json.dumps(rows, separators=(",", ":")))
 print(len(rows), "patients,", sum(len(r["visits"]) for r in rows), "visits")

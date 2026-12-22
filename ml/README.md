@@ -5,6 +5,7 @@
 | `python -c "from woundml.data import build_splits as b; b()"` | Audits for near-duplicate photos and writes `artifacts/splits.json` |
 | `python train_seg.py --encoder-weights download` | Trains the wound boundary model on FUSeg |
 | `python eval_seg.py` | Tests it, tunes on dev only, exports ONNX for the app |
+| `python eval_tap.py` | Automatic outline against one tap. Use `--split dev` while choosing settings |
 | `python train_tissue.py` then `python export_tissue.py` | Fine-tunes to fibrin, granulation and callus |
 | `python train_quality.py` | Hand-set thresholds against learned classifiers |
 | `python benchmark_phantom.py` | Quality gate and area error on rendered phantoms |

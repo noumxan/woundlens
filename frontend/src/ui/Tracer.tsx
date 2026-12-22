@@ -132,6 +132,7 @@ export function Tracer({
     <div className="tracer">
       <svg
         ref={svg}
+        style={{ width: `min(100%, calc(58vh * ${(width / height).toFixed(3)}))` }}
         viewBox={`0 0 ${width} ${height}`}
         onPointerDown={down}
         onPointerMove={move}

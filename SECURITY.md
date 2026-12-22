@@ -2,7 +2,7 @@
 
 This is a research prototype. **Never put real patient data in it.**
 
-Report a problem privately with GitHub's "Report a vulnerability" button on the Security tab. Please do not open a public issue.
+Please report a problem privately through the contact details on [the author's GitHub profile](https://github.com/noumxan), not in a public issue.
 
 ## What is in place
 

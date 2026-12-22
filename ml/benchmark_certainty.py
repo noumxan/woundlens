@@ -33,7 +33,13 @@ def trace(px: np.ndarray, px_per_mm: float, r: np.random.Generator) -> np.ndarra
 
 
 def shoot(cm2: float, seed: int, r: np.random.Generator):
-    s = photograph(make_scene(cm2, seed, TONES[seed % 5], 0.3), distance_mm=r.uniform(155, 215), tilt=(r.uniform(-14, 14), r.uniform(-14, 14)), focal=r.uniform(0.72, 0.9), seed=int(r.integers(1e6)))
+    s = photograph(
+        make_scene(cm2, seed, TONES[seed % 5], 0.3),
+        distance_mm=r.uniform(155, 215),
+        tilt=(r.uniform(-14, 14), r.uniform(-14, 14)),
+        focal=r.uniform(0.72, 0.9),
+        seed=int(r.integers(1e6)),
+    )
     q, m = quality.assess(s.image)
     if q["grade"] == "C":
         return None

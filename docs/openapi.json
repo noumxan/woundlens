@@ -45,6 +45,53 @@
     }
    }
   },
+  "/api/auth/demo": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Start Demo",
+    "description": "Opens a private workspace of fictional patients that deletes itself after a day.",
+    "operationId": "start_demo_api_auth_demo_post",
+    "parameters": [
+     {
+      "name": "role",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "nurse",
+        "specialist",
+        "admin"
+       ],
+       "type": "string",
+       "default": "nurse",
+       "title": "Role"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/auth/me": {
    "get": {
     "tags": [
@@ -270,6 +317,62 @@
     },
     "responses": {
      "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assessments/{aid}/outline": {
+   "post": {
+    "tags": [
+     "records"
+    ],
+    "summary": "Outline",
+    "description": "Outlines the wound under a tap. It is only a suggestion: nothing is measured until the nurse saves it.",
+    "operationId": "outline_api_assessments__aid__outline_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "aid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Aid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TapIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
@@ -1305,6 +1408,18 @@
       "format": "date",
       "title": "Taken On"
      },
+     "camera_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Camera Date"
+     },
      "exudate": {
       "type": "string",
       "enum": [
@@ -1758,6 +1873,28 @@
      "millis"
     ],
     "title": "StudyIn"
+   },
+   "TapIn": {
+    "properties": {
+     "x": {
+      "type": "number",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "Y"
+     }
+    },
+    "type": "object",
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "TapIn"
    },
    "ValidationError": {
     "properties": {

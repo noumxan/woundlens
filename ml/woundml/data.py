@@ -197,9 +197,7 @@ def augment(img: np.ndarray, mask: np.ndarray, rng: np.random.Generator) -> tupl
     return np.clip(x, 0, 1).astype(np.float32), mask
 
 
-def augment_robust(
-    img: np.ndarray, mask: np.ndarray, rng: np.random.Generator
-) -> tuple[np.ndarray, np.ndarray]:
+def augment_robust(img: np.ndarray, mask: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     """Version 2: aimed at the two weaknesses found in version 1.
 
     Close-ups (Medetec wounds fill the frame): sometimes zoom hard on the wound.

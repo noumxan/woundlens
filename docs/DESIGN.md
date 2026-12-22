@@ -4,6 +4,9 @@
 
 ```mermaid
 erDiagram
+  WORKSPACE ||--o{ USER : has
+  WORKSPACE ||--o{ PATIENT : owns
+  WORKSPACE ||--o{ AUDIT_LOG : chains
   USER ||--o{ ASSESSMENT : records
   PATIENT ||--o{ EPISODE : has
   EPISODE ||--o{ ASSESSMENT : contains
@@ -24,8 +27,7 @@ erDiagram
     json signs
     json red_flags
     json vitals }
-  IMAGE { string filename
-    string sha256
+  IMAGE { string sha256
     string dhash
     date exif_date }
   QUALITY_REPORT { string grade
@@ -41,7 +43,7 @@ erDiagram
     json payload }
 ```
 
-`audit_log` and `study_responses` stand alone. Study answers hold a participant code and never a name.
+`study_responses` stands alone. Study answers hold a participant code and never a name.
 
 ## API
 
@@ -51,9 +53,13 @@ The full OpenAPI specification is generated at `/docs` when the server runs, and
 
 | Decision | Why | Evidence |
 |---|---|---|
+| Every record belongs to a workspace | One team can never open another's records | `test_other_workspace_gets_404_everywhere` |
+| Photos are named by their own SHA-256 | A changed photo cannot keep its old name, and the same photo is stored once | `app/storage.py` |
+| One tap picks the wound | The model misses small and distant wounds, and a tap costs a second | `ml/artifacts/tap_metrics.json` |
+| A failed photo can be retaken the same day | The nurse is still at the bedside. The audit log keeps the failed photo's fingerprint | `test_failed_photo_can_be_retaken_same_day` |
 | Area comes from the marker's 3D pose | A flat scale ignores camera tilt | `ml/artifacts/phantom_metrics.json`, `area` |
 | Exposure is read from the marker, never the skin | Skin tone cannot move the grade | `test_skin_tone_does_not_change_the_grade` |
-| Grade C photos are kept and labelled, not deleted | Deleting evidence would hide the problem | Rule R5 |
+| A grade C photo that is not retaken stays, labelled | Hiding it would hide the problem | Rule R5 |
 | A visit is compared with the last usable visit | One failed photo should not spoil the next | `test_a_failed_photo_does_not_spoil_the_next_comparison` |
 | The photo gate ships as thresholds, not a classifier | Compare the two in `quality_metrics.json`, and thresholds can be explained | `ml/train_quality.py` |
 | A change is shown with its certainty | Tracing and calibration errors alone can look like healing | `ml/benchmark_certainty.py` |

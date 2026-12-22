@@ -300,7 +300,7 @@ export default function Visit() {
       setSource('model')
       setHint(
         s.trusted
-          ? 'Check the edge. Drag any point to fix it, or tap the line to add one.'
+          ? 'Drag any point to fix it, or tap the line to add one.'
           : 'The model is unsure here. Check every part of the edge and drag the points to fix it.',
       )
     } catch (x) {
