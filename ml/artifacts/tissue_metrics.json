@@ -1,44 +1,115 @@
 {
- "dataset": "DFUTissue (labelled part)",
+ "sources": "LUTSeg (CC BY 4.0) and DFUTissue",
+ "encoder": "pvt_v2_b0",
  "n": {
-  "train": 78,
-  "dev": 16,
-  "test": 16
+  "train": 170,
+  "dev": {
+   "lutseg": 19,
+   "dfutissue": 16
+  },
+  "test": {
+   "lutseg": 30,
+   "dfutissue": 16
+  }
  },
  "dev": {
-  "fibrin": {
-   "dice": 0.477,
-   "iou": 0.3132,
-   "images_with_class": 11
+  "lutseg": {
+   "necrotic": {
+    "dice": 0.0,
+    "iou": 0.0,
+    "images_with_class": 1
+   },
+   "slough": {
+    "dice": 0.2343,
+    "iou": 0.1327,
+    "images_with_class": 13
+   },
+   "granulation": {
+    "dice": 0.8925,
+    "iou": 0.8058,
+    "images_with_class": 12
+   },
+   "epithelial": {
+    "dice": 0.5605,
+    "iou": 0.3894,
+    "images_with_class": 17
+   },
+   "mean_dice": 0.4218,
+   "share_error_points": {
+    "necrotic": 0.2,
+    "slough": 30.7,
+    "granulation": 14.9,
+    "epithelial": 16.8
+   }
   },
-  "granulation": {
-   "dice": 0.6589,
-   "iou": 0.4914,
-   "images_with_class": 11
-  },
-  "callus": {
-   "dice": 0.5518,
-   "iou": 0.381,
-   "images_with_class": 10
-  },
-  "mean_dice": 0.5626
+  "dfutissue": {
+   "slough": {
+    "dice": 0.5961,
+    "iou": 0.4246,
+    "images_with_class": 11
+   },
+   "granulation": {
+    "dice": 0.7104,
+    "iou": 0.5509,
+    "images_with_class": 11
+   },
+   "mean_dice": 0.6532,
+   "share_error_points": {
+    "necrotic": 0.1,
+    "slough": 12.5,
+    "granulation": 12.4,
+    "epithelial": 0.0
+   }
+  }
  },
  "test": {
-  "fibrin": {
-   "dice": 0.7374,
-   "iou": 0.5841,
-   "images_with_class": 6
+  "lutseg": {
+   "necrotic": {
+    "dice": 0.611,
+    "iou": 0.4398,
+    "images_with_class": 11
+   },
+   "slough": {
+    "dice": 0.3735,
+    "iou": 0.2296,
+    "images_with_class": 23
+   },
+   "granulation": {
+    "dice": 0.6961,
+    "iou": 0.5339,
+    "images_with_class": 29
+   },
+   "epithelial": {
+    "dice": 0.3792,
+    "iou": 0.234,
+    "images_with_class": 26
+   },
+   "mean_dice": 0.515,
+   "share_error_points": {
+    "necrotic": 4.9,
+    "slough": 15.0,
+    "granulation": 14.8,
+    "epithelial": 21.6
+   }
   },
-  "granulation": {
-   "dice": 0.9215,
-   "iou": 0.8544,
-   "images_with_class": 14
-  },
-  "callus": {
-   "dice": 0.7155,
-   "iou": 0.557,
-   "images_with_class": 16
-  },
-  "mean_dice": 0.7915
+  "dfutissue": {
+   "slough": {
+    "dice": 0.7643,
+    "iou": 0.6185,
+    "images_with_class": 6
+   },
+   "granulation": {
+    "dice": 0.9071,
+    "iou": 0.8301,
+    "images_with_class": 14
+   },
+   "mean_dice": 0.8357,
+   "share_error_points": {
+    "necrotic": 0.0,
+    "slough": 4.2,
+    "granulation": 4.2,
+    "epithelial": 0.0
+   }
+  }
  }
 }

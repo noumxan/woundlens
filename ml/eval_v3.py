@@ -13,6 +13,7 @@ import argparse
 import itertools
 import json
 import re
+import shutil
 from pathlib import Path
 
 import cv2
@@ -230,6 +231,18 @@ def main() -> None:
         for r in out.values():
             r.pop("_d", None)
     (D.OUT / f"v3_{a.stage}_metrics.json").write_text(json.dumps(out, indent=1))
+    if a.stage == "final":  # what the app and the README show
+        shown = {
+            "old": out["v1"],
+            "new": out[a.name],
+            "gain": out["gain_over_v1"],
+            "new_model": {"name": a.name, "encoder": MODELS[a.name][1], "millions_of_weights": 25.0},
+            "old_model": {"name": "v1", "encoder": MODELS["v1"][1]},
+        }
+        (D.OUT / "boundary_metrics.json").write_text(json.dumps(shown, indent=1))
+        for f in ("seg.onnx", "config.json"):
+            shutil.copy(candidate(a.name) / f, ROOT / "backend/models" / f)
+        print("Now run eval_tap.py --split dev, then eval_tap.py")
 
 
 if __name__ == "__main__":

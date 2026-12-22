@@ -1,10 +1,11 @@
 {
  "size": 320,
- "threshold": 0.65,
- "agreement_min": 0.962,
+ "threshold": 0.5,
+ "agreement_min": 0.954,
  "area_ratio_90": [
-  0.826,
-  1.284
+  0.769,
+  1.434
  ],
- "tissue_size": 256
+ "tissue_size": 256,
+ "tap_agreement_min": 0.911
 }

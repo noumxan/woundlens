@@ -399,32 +399,39 @@ const f = (x: number | undefined | null) => (x == null ? 'n/a' : x.toFixed(2))
 
 function Scores() {
   const m = data.models
-  const seg = m.seg?.ensemble ?? m.seg?.test,
-    ext = m.seg?.external
   const rows: [string, string, string, string][] = []
-  if (seg)
-    rows.push(['Finds the wound edge', `Dice ${f(seg.dice_mean)}`, `${seg.n} foot ulcer photos it never trained on`, 'FUSeg'])
-  if (ext)
+  const now = m.boundary?.new,
+    then = m.boundary?.old
+  if (now) {
     rows.push([
-      'Same model, another clinic’s photos',
-      `Dice ${f(ext.dice_mean)}`,
-      `${ext.n} photos, a dataset kept out of training`,
+      'Finds the edge on photos from elsewhere',
+      `Dice ${f(now.held_out.medetec.dice_mean)}`,
+      `${now.held_out.medetec.n} photos from a source it never trained on. The first model managed ${f(then.held_out.medetec.dice_mean)}`,
       'Medetec',
     ])
-  const tone = m.seg?.by_skin_tone
-  if (tone)
     rows.push([
-      'Weaker on darker skin',
-      `${f(tone['Darker (ITA under 10)'].dice_mean)} vs ${f(tone['Lighter (ITA over 28)'].dice_mean)}`,
-      'Dice for darker against lighter skin tones. A gap to close, not to hide',
+      'And on US foot ulcers',
+      `Dice ${f(now.held_out.fuseg.dice_mean)}`,
+      `${now.held_out.fuseg.n} held-out photos. Slightly down from ${f(then.held_out.fuseg.dice_mean)}, the price of working in more places`,
       'FUSeg',
     ])
-  if (m.seg?.self_check)
-    rows.push(['Knows when it is wrong', `AUROC ${f(m.seg.self_check.auroc)}`, 'Spotting outlines that miss the mark', 'FUSeg'])
+    rows.push([
+      'Still weaker on darker skin',
+      `${f(now.by_skin_tone_all_sources.darker.dice_mean)} vs ${f(now.by_skin_tone_all_sources.lighter.dice_mean)}`,
+      `Darker against lighter. It was ${f(then.by_skin_tone_all_sources.darker.dice_mean)} before the new photos. A gap to close, not to hide`,
+      'Three sources',
+    ])
+    rows.push([
+      'Knows when it is wrong',
+      `AUROC ${f(now.self_check.auroc)}`,
+      'Spotting outlines that miss the mark',
+      'FUSeg, LUTSeg',
+    ])
+  }
   if (m.quality)
     rows.push([
       'Spots an unusable photo',
-      `${Math.round(m.quality.gradient_boosting.balanced_accuracy * 100)}%`,
+      `${Math.round(m.quality.classical_thresholds.balanced_accuracy * 100)}%`,
       'Balanced accuracy on photos with added faults',
       'FUSeg',
     ])
@@ -445,9 +452,9 @@ function Scores() {
   if (m.tissue)
     rows.push([
       'Names the tissue',
-      `Dice ${f(m.tissue.test.mean_dice)}`,
-      `${m.tissue.n.test} photos, a small test, treat as early`,
-      'DFUTissue',
+      `Dice ${f(m.tissue.test.lutseg.mean_dice)}`,
+      `${m.tissue.n.test.lutseg} photos from Colombia. Rough, so it never drives a prompt`,
+      'LUTSeg',
     ])
   return (
     <div className="scores">

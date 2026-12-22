@@ -1,0 +1,87 @@
+{
+ "args": {
+  "name": "v3_all",
+  "mix": "all",
+  "encoder": "pvt_v2_b2",
+  "encoder_weights": null,
+  "init": "v3_open",
+  "epochs": 7,
+  "per_epoch": 800,
+  "batch": 8,
+  "lr": 0.0004,
+  "seed": 1
+ },
+ "best_dev": 0.8089,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 0.3925,
+   "dev": {
+    "fuseg": 0.814,
+    "lutseg": 0.7755,
+    "wseg": 0.5497
+   },
+   "sec": 278
+  },
+  {
+   "epoch": 2,
+   "loss": 0.3807,
+   "dev": {
+    "fuseg": 0.8199,
+    "lutseg": 0.7812,
+    "wseg": 0.5656
+   },
+   "sec": 269
+  },
+  {
+   "epoch": 3,
+   "loss": 0.3033,
+   "dev": {
+    "fuseg": 0.8101,
+    "lutseg": 0.789,
+    "wseg": 0.5871
+   },
+   "sec": 269
+  },
+  {
+   "epoch": 4,
+   "loss": 0.2906,
+   "dev": {
+    "fuseg": 0.8177,
+    "lutseg": 0.7836,
+    "wseg": 0.5857
+   },
+   "sec": 264
+  },
+  {
+   "epoch": 5,
+   "loss": 0.261,
+   "dev": {
+    "fuseg": 0.8265,
+    "lutseg": 0.7912,
+    "wseg": 0.5762
+   },
+   "sec": 275
+  },
+  {
+   "epoch": 6,
+   "loss": 0.2604,
+   "dev": {
+    "fuseg": 0.8275,
+    "lutseg": 0.7892,
+    "wseg": 0.5802
+   },
+   "sec": 282
+  },
+  {
+   "epoch": 7,
+   "loss": 0.2412,
+   "dev": {
+    "fuseg": 0.8275,
+    "lutseg": 0.7832,
+    "wseg": 0.5867
+   },
+   "sec": 295
+  }
+ ]
+}

@@ -24,11 +24,15 @@ Nurses judge healing by comparing photos and ruler measurements from different d
 1. **Photo.** The camera screen coaches the nurse. Blur, light, angle and distance are graded on the spot.
 2. **Check.** Can today's photo be compared with the last good one? If not, no change is shown.
 3. **Trace.** One tap finds the edge. The nurse corrects it.
-4. **Look.** Infection signs, vital signs, and prompts from NICE NG253 and NEWS2. Sepsis is never read from the photo.
-5. **Measure.** The area, and the chance that the change is real.
-6. **Hand over.** An SBAR note, ready to send.
+4. **Look.** Tissue, skin, edge, smell and depth, then infection signs and vital signs. Prompts follow NICE NG253 and NEWS2. Sepsis is never read from the photo.
+5. **Care.** Dressings, compression and referrals. It warns about allergies, late dressing changes and missing circulation checks.
+6. **Hand over.** The area, the chance that the change is real, an SBAR note, and a plain page for the patient.
 
 There is also a web app view built for Meta Ray-Ban Display glasses, so the nurse's hands can stay free. It has been tested in a browser, not yet on real glasses.
+
+## Why it matters
+
+Five clinicians outlined the same 46 wound photos. **Two of them differed by more than 10% in area 69% of the time.** So a wound can seem to heal just because a different nurse drew around it. WoundLens compares two visits through one pair of eyes, or asks for a bigger change before it says anything.
 
 ## Results
 
@@ -36,14 +40,14 @@ There is also a web app view built for Meta Ray-Ban Display glasses, so the nurs
 
 | Test | On | Result |
 |---|---|---|
-| Wound outline, automatic | 200 held-out photos | Dice 0.837 (0.81 to 0.86) |
-| Wound outline, colour rule only | same photos | Dice 0.275 (0.23 to 0.33) |
-| Main wound, automatic, then one tap | 195 held-out photos | Dice 0.845, then **0.880** |
-| Main wound, automatic, then one tap | 38 photos from another source | Dice 0.668, then **0.696** |
-| Lighter, then darker skin | 116 and 54 photos | Dice 0.880, then 0.786. A gap to fix |
+| Wound edge, a source it never trained on | 38 held-out photos | Dice 0.70 with the first model, **0.86** now |
+| Wound edge, Colombia, new patients | 30 held-out photos | Dice 0.43 with the first model, **0.74** now |
+| Wound edge, US home visits, rough masks | 120 held-out photos | Dice 0.24 with the first model, **0.61** now |
+| Wound edge, US foot clinic | 200 held-out photos | Dice 0.84 with the first model, **0.82** now |
+| Darker against lighter skin | 120 and 176 photos | Dice 0.67 against 0.81. It was 0.48 against 0.71. Still a gap |
+| Two clinicians, same photo, over 10% apart | 46 photos, 5 clinicians | 69% of the time |
 | Area error, marker in 3D | 60 rendered photos | 1.0%, against 12.2% for a plain ruler scale |
 | Says it changed when it did not | 300 simulated visits | 1.3%, against 10.7% for an "over 10%" rule |
-| Catches a true 20% shrinkage | same visits | 80% |
 
 <!-- /results -->
 
@@ -60,11 +64,11 @@ flowchart LR
   P[Phone or glasses] --> Q{Quality gate}
   Q -- fails --> R[Retake]
   Q -- passes --> C{Comparable with<br/>last good photo?}
-  C --> T[Tap to outline<br/>U-Net, ONNX]
+  C --> T[Tap to outline<br/>transformer U-Net]
   T --> N[Nurse corrects]
   N --> A[Area from the<br/>marker in 3D]
   A --> S[Chance the change<br/>is real]
-  O[Signs and vitals] --> G[NG253 and NEWS2]
+  O[Signs, vitals, care] --> G[NG253, NEWS2<br/>and care prompts]
   S --> H[Handover]
   G --> H
   H --> L[(Hash-chained<br/>audit log)]
@@ -74,7 +78,7 @@ flowchart LR
 |---|---|
 | Web app | React 19, TypeScript, Motion |
 | API | FastAPI, SQLAlchemy 2, Alembic, PostgreSQL |
-| Vision | OpenCV, PyTorch, ONNX Runtime on a CPU |
+| Vision | OpenCV, PyTorch, a transformer U-Net in ONNX Runtime, on a CPU |
 | Hosting | Vercel in London with Neon Postgres, or Docker |
 
 Every team gets its own workspace, and a test fails if a new route forgets to check it. The API keeps no patient data in memory between requests, so more servers can be added. Photos are stored by fingerprint, and moving them to object storage changes one file.
@@ -93,7 +97,7 @@ cd frontend && npm ci && npm run dev
 Open http://localhost:5173 and choose **Nurse**. For Docker, copy `.env.example` to `.env`, fill it in and run `docker compose up --build`.
 
 ```bash
-cd backend && pytest      # 120+ tests, also run on PostgreSQL in CI
+cd backend && pytest      # 140+ tests, also run on PostgreSQL in CI
 cd frontend && npm test   # 1,500 safety cases must match the backend exactly
 ```
 
@@ -102,21 +106,21 @@ cd frontend && npm test   # 1,500 safety cases must match the backend exactly
 | Folder | Contents |
 |---|---|
 | `backend/app/evidence` | Quality gate, marker, area, comparability, outlines, rendered wounds |
-| `backend/app/{certainty,safety,discrepancy,rules}.py` | Is the change real, infection and sepsis prompts, records that disagree, review rules |
+| `backend/app/{certainty,safety,nursing,discrepancy,rules}.py` | Is the change real, infection and sepsis prompts, care prompts, records that disagree, review rules |
 | `frontend/src` | Landing page, visit, records, model lab, glasses, user study |
 | `ml` | Leakage audit, training, evaluation, GPU notebook |
-| `docs` | Results, novelty, model card, design, API, printable test wounds |
+| `docs` | Requirements, results, novelty, model card, design, API, printable test wounds |
 
 ## Next
 
 - [ ] Photograph the [printed test wounds](docs/phantom-sheets.pdf) with real phones
 - [ ] User study with nurses, evidence view against numbers only
 - [ ] More photos of darker skin and close-up wounds, with permission to use them
-- [ ] Compare larger encoders over three seeds
+- [ ] Compare larger encoders over three seeds, with `ml/gpu_experiments.ipynb`
 - [ ] Clinical safety case (DCB0129) and data protection assessment before any pilot
 
 ## Author
 
 Noumaan Syed, BSc Computer Science final-year project, Birmingham City University. The code is public to read. No licence is granted yet, so ask before reusing it.
 
-Training photos: [FUSeg](https://github.com/uwm-bigdata/wound-segmentation) and [DFUTissue](https://github.com/uwm-bigdata/DFUTissueSegNet), not included here.
+Training photos, none stored here: [FUSeg](https://github.com/uwm-bigdata/wound-segmentation), [DFUTissue](https://github.com/uwm-bigdata/DFUTissueSegNet), [LUTSeg](https://huggingface.co/datasets/ksanchez84/LUTSeg) (CC BY 4.0) and [WSeg](https://huggingface.co/datasets/subbareddyoota/wseg_dataset) (CC BY-NC 4.0, so the model is not for commercial use).

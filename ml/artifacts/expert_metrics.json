@@ -2,7 +2,7 @@
  "source": "LUTSeg gold standard, CC BY 4.0, Sanchez et al. (2026)",
  "photos": 46,
  "patients": 9,
- "clinicians": "0.5",
+ "clinicians": 5,
  "pair_dice_mean": 0.814,
  "pair_dice_ci95": [
   0.7788,

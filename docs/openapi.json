@@ -503,6 +503,186 @@
     }
    }
   },
+  "/api/nursing/options": {
+   "get": {
+    "tags": [
+     "records"
+    ],
+    "summary": "Nursing Options",
+    "operationId": "nursing_options_api_nursing_options_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/api/episodes/{eid}/profile": {
+   "put": {
+    "tags": [
+     "records"
+    ],
+    "summary": "Set Profile",
+    "operationId": "set_profile_api_episodes__eid__profile_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "eid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Eid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assessments/{aid}/record": {
+   "put": {
+    "tags": [
+     "records"
+    ],
+    "summary": "Set Record",
+    "operationId": "set_record_api_assessments__aid__record_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "aid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Aid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecordIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/assessments/{aid}/patient-note": {
+   "get": {
+    "tags": [
+     "records"
+    ],
+    "summary": "Patient Note",
+    "description": "A page to hand to the patient, built only from what was recorded.",
+    "operationId": "patient_note_api_assessments__aid__patient_note_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "aid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Aid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/safety/options": {
    "get": {
     "tags": [
@@ -1395,6 +1575,89 @@
  },
  "components": {
   "schemas": {
+   "BedIn": {
+    "properties": {
+     "tissue": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Tissue",
+      "default": {}
+     },
+     "edges": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edges"
+     },
+     "skin": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Skin",
+      "default": []
+     },
+     "odour": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Odour"
+     },
+     "fluid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fluid"
+     },
+     "depth_mm": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 150.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Depth Mm"
+     },
+     "undermining_mm": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 150.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Undermining Mm"
+     }
+    },
+    "type": "object",
+    "title": "BedIn",
+    "description": "What the wound looks like today, as the nurse judges it."
+   },
    "Body_add_assessment_api_episodes__eid__assessments_post": {
     "properties": {
      "photo": {
@@ -1599,6 +1862,55 @@
      "polygon"
     ],
     "title": "BoundaryIn"
+   },
+   "CareIn": {
+    "properties": {
+     "dressings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "title": "Dressings",
+      "default": []
+     },
+     "compression": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Compression"
+     },
+     "pain_during": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pain During"
+     },
+     "actions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Actions",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "CareIn",
+    "description": "What was done at this visit."
    },
    "EpisodeIn": {
     "properties": {
@@ -1817,6 +2129,126 @@
      "birth_year"
     ],
     "title": "PatientIn"
+   },
+   "ProfileIn": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "default": "unknown"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "1",
+         "2",
+         "3",
+         "4",
+         "mucosal"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "abpi": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 2.0,
+        "minimum": 0.1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abpi"
+     },
+     "abpi_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abpi On"
+     },
+     "leg": {
+      "type": "boolean",
+      "title": "Leg",
+      "default": false
+     },
+     "factors": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Factors",
+      "default": []
+     },
+     "allergies": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Allergies",
+      "default": []
+     },
+     "goal": {
+      "type": "string",
+      "enum": [
+       "heal",
+       "comfort"
+      ],
+      "title": "Goal",
+      "default": "heal"
+     },
+     "dressing_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 14.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dressing Days"
+     }
+    },
+    "type": "object",
+    "title": "ProfileIn",
+    "description": "The wound and the person around it. Changes rarely."
+   },
+   "RecordIn": {
+    "properties": {
+     "bed": {
+      "$ref": "#/components/schemas/BedIn",
+      "default": {
+       "tissue": {},
+       "skin": []
+      }
+     },
+     "care": {
+      "$ref": "#/components/schemas/CareIn",
+      "default": {
+       "dressings": [],
+       "actions": []
+      }
+     }
+    },
+    "type": "object",
+    "title": "RecordIn"
    },
    "StudyIn": {
     "properties": {

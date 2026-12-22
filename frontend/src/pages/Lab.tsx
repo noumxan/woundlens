@@ -40,6 +40,13 @@ const Table = ({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   </div>
 )
 
+const shares = (t: Record<string, number>) =>
+  Object.entries(t)
+    .filter(([, v]) => v >= 0.05)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${Math.round(v * 100)}% ${k}`)
+    .join(', ')
+
 export default function Lab() {
   const [m, setM] = useState<any>(null)
   const [out, setOut] = useState<{ a: Analysis; url: string } | null>(null)
@@ -140,10 +147,7 @@ export default function Lab() {
                 <p className="small">The boundary model is not installed.</p>
               )}
               {s.suggestion?.tissue && s.suggestion.trusted && (
-                <p className="small">
-                  Tissue estimate: {Math.round(s.suggestion.tissue.granulation * 100)}% granulation,{' '}
-                  {Math.round(s.suggestion.tissue.fibrin * 100)}% fibrin.
-                </p>
+                <p className="small">Tissue estimate: {shares(s.suggestion.tissue)}. A rough guess.</p>
               )}
             </div>
           </div>
@@ -153,42 +157,51 @@ export default function Lab() {
         <div className="lab-tables">
           {g && (
             <section>
-              <h2 className="h-sm">Wound edge</h2>
+              <h2 className="h-sm">Wound edge, photos the model never saw</h2>
               <Table
-                head={['Test set', 'Photos', 'Mean Dice', '95% interval', 'Mean IoU', 'Precision', 'Recall']}
+                head={['Where the photos come from', 'Photos', 'First model', 'New model', '95% interval', 'Badly wrong']}
                 rows={(
                   [
-                    ['Colour threshold baseline, FUSeg', g.baseline],
-                    ...Object.entries(g.models ?? {}).map(([k, v]) => [`${k}, FUSeg`, v]),
-                    ['Final model, FUSeg', g.test],
-                    ['Final model, Medetec (external)', g.external],
-                  ] as [string, any][]
-                )
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => [
+                    ['Foot ulcers, US clinic', 'fuseg'],
+                    ['Mixed ulcers, outside source', 'medetec'],
+                    ['Leprosy ulcers, Colombia', 'lutseg'],
+                    ['Home visits, US, rough masks', 'wseg'],
+                  ] as const
+                ).map(([k, id]) => {
+                  const o = m.boundary.old.held_out[id],
+                    n = m.boundary.new.held_out[id]
+                  return [
                     k,
-                    v.n,
-                    n2(v.dice_mean),
-                    v.dice_ci95.map(n2).join(' to '),
-                    n2(v.iou_mean),
-                    n2(v.precision),
-                    n2(v.recall),
-                  ])}
+                    n.n,
+                    n2(o.dice_mean),
+                    n2(n.dice_mean),
+                    n.dice_ci95.map(n2).join(' to '),
+                    `${Math.round(n['under_0.5'] * 100)}%`,
+                  ]
+                })}
               />
-              {g.by_skin_tone && (
-                <>
-                  <h3>By skin tone</h3>
-                  <Table
-                    head={['Tone group, estimated from the photo', 'Photos', 'Mean Dice', '95% interval']}
-                    rows={Object.entries(g.by_skin_tone).map(([k, v]: [string, any]) => [
-                      k,
-                      v.n,
-                      n2(v.dice_mean),
-                      v.dice_ci95.map(n2).join(' to '),
-                    ])}
-                  />
-                </>
-              )}
+              <p className="small">
+                Mean Dice, where 1 is a perfect match. The new model gives up a little on the foot photos it was first built for
+                and gains a lot everywhere else. It was chosen on separate development photos.
+              </p>
+              <h3>By skin tone, three sources</h3>
+              <Table
+                head={['Tone group, estimated from the photo', 'Photos', 'First model', 'New model', '95% interval']}
+                rows={['lighter', 'medium', 'darker'].map((k) => {
+                  const n = m.boundary.new.by_skin_tone_all_sources[k]
+                  return [
+                    k[0].toUpperCase() + k.slice(1),
+                    n.n,
+                    n2(m.boundary.old.by_skin_tone_all_sources[k].dice_mean),
+                    n2(n.dice_mean),
+                    n.dice_ci95.map(n2).join(' to '),
+                  ]
+                })}
+              />
+              <p className="small">
+                Darker skin still scores lower. Part of that is the harder sources those photos come from, so the gap is a warning
+                and not a clean measurement.
+              </p>
               {g.audit && (
                 <p className="small">
                   {g.audit.train_images_removed_as_near_duplicates_of_test} training photos were removed because they were
@@ -204,6 +217,7 @@ export default function Lab() {
                 head={['Photos', 'Number', 'Automatic', 'After one tap', 'Gain, 95% interval']}
                 rows={(
                   [
+                    ['Colombia, held out', m.tap.lutseg],
                     ['FUSeg, held out', m.tap.test],
                     ['Medetec, external', m.tap.external],
                   ] as [string, any][]
@@ -212,7 +226,7 @@ export default function Lab() {
                   v.n,
                   n2(v.automatic.dice_mean),
                   n2(v.one_tap.dice_mean),
-                  v.gain.dice_ci95.map((x: number) => '+' + x.toFixed(3)).join(' to '),
+                  v.gain.dice_ci95.map((x: number) => (x > 0 ? '+' : '') + x.toFixed(3)).join(' to '),
                 ])}
               />
               <p className="small">
@@ -270,14 +284,18 @@ export default function Lab() {
             <section>
               <h2 className="h-sm">Tissue type</h2>
               <Table
-                head={['Tissue', 'Test photos with it', 'Dice', 'IoU']}
-                rows={['granulation', 'fibrin', 'callus'].map((k) => [
+                head={['Tissue', 'Colombia, Dice', 'US clinic, Dice', 'Share off by, Colombia']}
+                rows={['necrotic', 'slough', 'granulation', 'epithelial'].map((k) => [
                   k[0].toUpperCase() + k.slice(1),
-                  m.tissue.test[k].images_with_class,
-                  n2(m.tissue.test[k].dice),
-                  n2(m.tissue.test[k].iou),
+                  n2(m.tissue.test.lutseg[k].dice),
+                  m.tissue.test.dfutissue[k] ? n2(m.tissue.test.dfutissue[k].dice) : 'not in set',
+                  `${Math.round(m.tissue.test.lutseg.share_error_points[k])} points`,
                 ])}
               />
+              <p className="small">
+                {m.tissue.n.test.lutseg + m.tissue.n.test.dfutissue} test photos. A rough guide only. The nurse’s own record is
+                what counts.
+              </p>
             </section>
           )}
         </div>

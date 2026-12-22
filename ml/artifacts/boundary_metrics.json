@@ -1,0 +1,299 @@
+{
+ "old": {
+  "config": {
+   "size": 320,
+   "threshold": 0.5,
+   "agreement_min": 0.967,
+   "area_ratio_90": [
+    0.791,
+    1.326
+   ],
+   "tissue_size": 256
+  },
+  "dev": {
+   "fuseg": {
+    "n": 97,
+    "dice_mean": 0.851,
+    "dice_ci95": [
+     0.8078,
+     0.8892
+    ],
+    "under_0.5": 0.052
+   },
+   "lutseg": {
+    "n": 19,
+    "dice_mean": 0.3702,
+    "dice_ci95": [
+     0.2128,
+     0.5369
+    ],
+    "under_0.5": 0.632
+   },
+   "wseg": {
+    "n": 71,
+    "dice_mean": 0.2488,
+    "dice_ci95": [
+     0.1887,
+     0.3145
+    ],
+    "under_0.5": 0.789
+   }
+  },
+  "held_out": {
+   "fuseg": {
+    "n": 200,
+    "dice_mean": 0.8406,
+    "dice_ci95": [
+     0.8123,
+     0.8669
+    ],
+    "under_0.5": 0.095,
+    "area_range_coverage": 0.921,
+    "area_range_n": 114
+   },
+   "medetec": {
+    "n": 38,
+    "dice_mean": 0.6979,
+    "dice_ci95": [
+     0.6146,
+     0.7742
+    ],
+    "under_0.5": 0.132,
+    "area_range_coverage": 0.467,
+    "area_range_n": 15
+   },
+   "lutseg": {
+    "n": 30,
+    "dice_mean": 0.4276,
+    "dice_ci95": [
+     0.3163,
+     0.5452
+    ],
+    "under_0.5": 0.6,
+    "area_range_coverage": 0.375,
+    "area_range_n": 8
+   },
+   "wseg": {
+    "n": 120,
+    "dice_mean": 0.2446,
+    "dice_ci95": [
+     0.1918,
+     0.2965
+    ],
+    "under_0.5": 0.8,
+    "area_range_coverage": 0.364,
+    "area_range_n": 11
+   }
+  },
+  "by_skin_tone_all_sources": {
+   "lighter": {
+    "n": 176,
+    "dice_mean": 0.7076,
+    "dice_ci95": [
+     0.6592,
+     0.7536
+    ],
+    "under_0.5": 0.261
+   },
+   "medium": {
+    "n": 49,
+    "dice_mean": 0.5238,
+    "dice_ci95": [
+     0.4154,
+     0.6324
+    ],
+    "under_0.5": 0.469
+   },
+   "darker": {
+    "n": 120,
+    "dice_mean": 0.4842,
+    "dice_ci95": [
+     0.4189,
+     0.554
+    ],
+    "under_0.5": 0.508
+   }
+  },
+  "follow_up": {
+   "pairs": 30,
+   "patients": 10,
+   "correlation": 0.088,
+   "median_gap_in_change": 0.478,
+   "same_direction": 0.533
+  },
+  "self_check": {
+   "auroc": 0.884,
+   "accepted_share": 0.539,
+   "dice_when_accepted": 0.9021,
+   "dice_when_rejected": 0.6518
+  }
+ },
+ "new": {
+  "config": {
+   "size": 320,
+   "threshold": 0.5,
+   "agreement_min": 0.954,
+   "area_ratio_90": [
+    0.769,
+    1.434
+   ],
+   "tissue_size": 256
+  },
+  "dev": {
+   "fuseg": {
+    "n": 97,
+    "dice_mean": 0.8417,
+    "dice_ci95": [
+     0.7972,
+     0.8803
+    ],
+    "under_0.5": 0.062
+   },
+   "lutseg": {
+    "n": 19,
+    "dice_mean": 0.7998,
+    "dice_ci95": [
+     0.703,
+     0.8799
+    ],
+    "under_0.5": 0.158
+   },
+   "wseg": {
+    "n": 71,
+    "dice_mean": 0.5816,
+    "dice_ci95": [
+     0.5228,
+     0.6357
+    ],
+    "under_0.5": 0.31
+   }
+  },
+  "held_out": {
+   "fuseg": {
+    "n": 200,
+    "dice_mean": 0.8158,
+    "dice_ci95": [
+     0.7845,
+     0.8458
+    ],
+    "under_0.5": 0.095,
+    "area_range_coverage": 0.898,
+    "area_range_n": 118
+   },
+   "medetec": {
+    "n": 38,
+    "dice_mean": 0.8576,
+    "dice_ci95": [
+     0.8253,
+     0.8886
+    ],
+    "under_0.5": 0.0,
+    "area_range_coverage": 0.84,
+    "area_range_n": 25
+   },
+   "lutseg": {
+    "n": 30,
+    "dice_mean": 0.7386,
+    "dice_ci95": [
+     0.6402,
+     0.8269
+    ],
+    "under_0.5": 0.167,
+    "area_range_coverage": 0.714,
+    "area_range_n": 21
+   },
+   "wseg": {
+    "n": 120,
+    "dice_mean": 0.6117,
+    "dice_ci95": [
+     0.5682,
+     0.6523
+    ],
+    "under_0.5": 0.233,
+    "area_range_coverage": 0.37,
+    "area_range_n": 46
+   }
+  },
+  "by_skin_tone_all_sources": {
+   "lighter": {
+    "n": 176,
+    "dice_mean": 0.8085,
+    "dice_ci95": [
+     0.7789,
+     0.8361
+    ],
+    "under_0.5": 0.074
+   },
+   "medium": {
+    "n": 49,
+    "dice_mean": 0.7062,
+    "dice_ci95": [
+     0.6334,
+     0.7687
+    ],
+    "under_0.5": 0.163
+   },
+   "darker": {
+    "n": 120,
+    "dice_mean": 0.6736,
+    "dice_ci95": [
+     0.6283,
+     0.7191
+    ],
+    "under_0.5": 0.225
+   }
+  },
+  "follow_up": {
+   "pairs": 39,
+   "patients": 10,
+   "correlation": 0.408,
+   "median_gap_in_change": 0.167,
+   "same_direction": 0.795
+  },
+  "self_check": {
+   "auroc": 0.8186,
+   "accepted_share": 0.609,
+   "dice_when_accepted": 0.8878,
+   "dice_when_rejected": 0.678
+  }
+ },
+ "gain": {
+  "fuseg": {
+   "dice_mean": -0.0248,
+   "dice_ci95": [
+    -0.0402,
+    -0.0115
+   ]
+  },
+  "medetec": {
+   "dice_mean": 0.1597,
+   "dice_ci95": [
+    0.0937,
+    0.2338
+   ]
+  },
+  "lutseg": {
+   "dice_mean": 0.311,
+   "dice_ci95": [
+    0.2037,
+    0.4244
+   ]
+  },
+  "wseg": {
+   "dice_mean": 0.3671,
+   "dice_ci95": [
+    0.3093,
+    0.421
+   ]
+  }
+ },
+ "new_model": {
+  "name": "v3_all",
+  "encoder": "pvt_v2_b2",
+  "millions_of_weights": 25.0
+ },
+ "old_model": {
+  "name": "v1",
+  "encoder": "mobilenetv2_100"
+ }
+}

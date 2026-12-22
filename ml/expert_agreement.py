@@ -68,8 +68,8 @@ def main() -> None:
     for person in sorted({w["patient"] for w in wounds}):
         tr, te = [w for w in wounds if w["patient"] != person], [w for w in wounds if w["patient"] == person]
         result["same"] += calls(tr, te)
-        for k in ("0.8", "0.7", "0.5"):
-            result[k] += calls(tr, te, float(k))
+        for size in ("0.8", "0.7", "0.5"):
+            result[size] += calls(tr, te, float(size))
     smaller = lambda k: round(float(np.mean(np.array(result[k]) == -1)), 3)  # noqa: E731
     both = np.sort(np.concatenate([offset, -np.array(offset)]))
     out = {

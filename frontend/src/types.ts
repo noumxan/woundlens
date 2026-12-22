@@ -17,7 +17,7 @@ export interface Suggestion {
   agreement: number
   trusted: boolean
   regions: number
-  tissue: { fibrin: number; granulation: number } | null
+  tissue: Record<string, number> | null
 }
 export interface Change {
   p_smaller: number

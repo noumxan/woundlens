@@ -281,8 +281,10 @@ export default function EpisodePage() {
                 <div>
                   <dt>Tissue, model estimate</dt>
                   <dd>
-                    {Math.round(a.suggestion.tissue.granulation * 100)}% granulation,{' '}
-                    {Math.round(a.suggestion.tissue.fibrin * 100)}% fibrin
+                    {Object.entries(a.suggestion.tissue)
+                      .filter(([, v]) => v >= 0.05)
+                      .map(([k, v]) => `${Math.round(v * 100)}% ${k}`)
+                      .join(', ')}
                   </dd>
                 </div>
               )}

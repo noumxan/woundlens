@@ -13,6 +13,7 @@ Each part has been done before. I did not find a public wound tool that puts the
 | Measuring wounds from a photo with a marker | Many products and papers | Area from the marker's 3D position, tested against two simpler methods |
 | Photo quality feedback | [Tested in a randomised trial of home wound photos](https://www.researchgate.net/publication/353606856) | A second check: can *this pair* be compared? |
 | Knowing how much change is just error | [Minimal detectable change for a wound app, one figure for everyone](https://mhealth.jmir.org/2021/2/e26443/XML) | A probability for each visit, from that photo's own angle, distance and outline |
+| Clinicians disagree about wound edges | [Measured before](https://www.nature.com/articles/s41598-025-06703-5) | Uses the measured disagreement at the bedside, and compares visits through one tracer |
 | Uncertainty in wound outlines | [Reported in research](https://arxiv.org/abs/2508.03758) | The uncertainty decides what the nurse sees |
 | Prediction ranges with a stated hit rate | [Used in other medical imaging](https://arxiv.org/abs/2505.22764) | Tested outside its training clinic, where it fails, and reported |
 | Sepsis scoring | NEWS2 and NICE NG253 | Never uses the photo, and names missing observations instead of assuming they are normal |
