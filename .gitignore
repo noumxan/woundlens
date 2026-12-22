@@ -13,7 +13,6 @@ ml/weights/
 ml/artifacts/*.pt
 ml/artifacts/*.joblib
 ml/artifacts/examples*
-ml/artifacts/seg_v*_history.json
 
 .vercel
 .pnpm-store

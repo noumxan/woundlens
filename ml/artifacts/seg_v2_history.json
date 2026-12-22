@@ -1,0 +1,112 @@
+{
+ "args": {
+  "encoder_weights": null,
+  "encoder": "mobilenetv2_100",
+  "epochs": 16,
+  "batch": 8,
+  "lr": 0.001,
+  "seed": 0,
+  "init": "artifacts/seg_v1.pt",
+  "robust": true,
+  "name": "seg_v2"
+ },
+ "best_dev_dice": 0.8336,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 0.3404,
+   "dev_dice": 0.8082,
+   "sec": 242.3
+  },
+  {
+   "epoch": 2,
+   "loss": 0.2663,
+   "dev_dice": 0.8336,
+   "sec": 343.6
+  },
+  {
+   "epoch": 3,
+   "loss": 0.2747,
+   "dev_dice": 0.8242,
+   "sec": 153.4
+  },
+  {
+   "epoch": 4,
+   "loss": 0.2366,
+   "dev_dice": 0.8267,
+   "sec": 134.5
+  },
+  {
+   "epoch": 5,
+   "loss": 0.2295,
+   "dev_dice": 0.8279,
+   "sec": 148.5
+  },
+  {
+   "epoch": 6,
+   "loss": 0.2323,
+   "dev_dice": 0.817,
+   "sec": 120.8
+  },
+  {
+   "epoch": 7,
+   "loss": 0.2321,
+   "dev_dice": 0.8319,
+   "sec": 122.9
+  },
+  {
+   "epoch": 8,
+   "loss": 0.2276,
+   "dev_dice": 0.8174,
+   "sec": 236.8
+  },
+  {
+   "epoch": 9,
+   "loss": 0.2124,
+   "dev_dice": 0.8163,
+   "sec": 178.2
+  },
+  {
+   "epoch": 10,
+   "loss": 0.2087,
+   "dev_dice": 0.8292,
+   "sec": 144.2
+  },
+  {
+   "epoch": 11,
+   "loss": 0.2008,
+   "dev_dice": 0.8285,
+   "sec": 121.8
+  },
+  {
+   "epoch": 12,
+   "loss": 0.2036,
+   "dev_dice": 0.8246,
+   "sec": 112.8
+  },
+  {
+   "epoch": 13,
+   "loss": 0.2025,
+   "dev_dice": 0.8264,
+   "sec": 112.4
+  },
+  {
+   "epoch": 14,
+   "loss": 0.2035,
+   "dev_dice": 0.827,
+   "sec": 124.0
+  },
+  {
+   "epoch": 15,
+   "loss": 0.1997,
+   "dev_dice": 0.8252,
+   "sec": 467.2
+  },
+  {
+   "epoch": 16,
+   "loss": 0.197,
+   "dev_dice": 0.8298,
+   "sec": 214.8
+  }
+ ]
+}
