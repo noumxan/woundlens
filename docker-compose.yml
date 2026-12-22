@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: woundlens, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}", POSTGRES_DB: woundlens }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U woundlens"], interval: 5s, retries: 12 }
+  api:
+    build: backend
+    environment:
+      WOUNDLENS_DATABASE_URL: postgresql+psycopg://woundlens:${DB_PASSWORD}@db/woundlens
+      WOUNDLENS_SECRET: "${WOUNDLENS_SECRET:?set WOUNDLENS_SECRET in .env}"
+      WOUNDLENS_STORAGE: /data/images
+      WOUNDLENS_METRICS_DIR: /metrics
+    volumes: ["images:/data", "./ml/artifacts:/metrics:ro"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    build: frontend
+    ports: ["8080:80"]
+    depends_on: [api]
+volumes: { db: {}, images: {} }

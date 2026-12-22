@@ -1,0 +1,55 @@
+{
+ "gate": {
+  "n": 420,
+  "balanced_accuracy": 0.9833,
+  "correct_by_condition": {
+   "none": 1.0,
+   "blur": 1.0,
+   "motion": 0.983,
+   "too_bright": 1.0,
+   "too_dark": 1.0,
+   "steep_angle": 1.0,
+   "curled_marker": 0.817
+  },
+  "correct_by_tone": {
+   "light": 0.988,
+   "medium": 0.929,
+   "tan": 0.964,
+   "dark": 0.988,
+   "deep": 0.988
+  }
+ },
+ "area": {
+  "n": 60,
+  "note": "exact outline, so this is calibration error only",
+  "scale": {
+   "mape": 12.17,
+   "p95": 26.33
+  },
+  "homography": {
+   "mape": 2.54,
+   "p95": 8.22
+  },
+  "pose": {
+   "mape": 0.98,
+   "p95": 2.33
+  }
+ },
+ "area_error_by_tilt_deg": {
+  "scale": {
+   "0-10": 5.43,
+   "10-20": 22.2,
+   "20-30": 25.23
+  },
+  "homography": {
+   "0-10": 2.74,
+   "10-20": 2.5,
+   "20-30": 4.02
+  },
+  "pose": {
+   "0-10": 0.72,
+   "10-20": 1.83,
+   "20-30": 2.95
+  }
+ }
+}

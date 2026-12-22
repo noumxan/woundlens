@@ -1,0 +1,117 @@
+{
+ "encoder": "mobilenetv2_100",
+ "input_size": 320,
+ "threshold": 0.65,
+ "audit": {
+  "hash": "256-bit dHash on the unpadded photo",
+  "max_hamming": 26,
+  "train_images_removed_as_near_duplicates_of_test": 7,
+  "external_images_published": 160,
+  "external_photos_after_removing_flipped_copies": 38,
+  "near_duplicate_groups_in_train": 16,
+  "tissue_test_images_matching_fuseg_train": 0
+ },
+ "n": {
+  "train": 706,
+  "dev": 97,
+  "test": 200,
+  "external": 38
+ },
+ "baseline": {
+  "n": 200,
+  "dice_mean": 0.2746,
+  "dice_ci95": [
+   0.2274,
+   0.3255
+  ],
+  "dice_median": 0.0377,
+  "iou_mean": 0.2193,
+  "dice_pixel_pooled": 0.4021,
+  "precision": 0.5841,
+  "recall": 0.3066
+ },
+ "single_view": {
+  "n": 200,
+  "dice_mean": 0.8355,
+  "dice_ci95": [
+   0.8075,
+   0.8613
+  ],
+  "dice_median": 0.9092,
+  "iou_mean": 0.7538,
+  "dice_pixel_pooled": 0.9064,
+  "precision": 0.9169,
+  "recall": 0.896
+ },
+ "test": {
+  "n": 200,
+  "dice_mean": 0.8371,
+  "dice_ci95": [
+   0.808,
+   0.8636
+  ],
+  "dice_median": 0.9115,
+  "iou_mean": 0.758,
+  "dice_pixel_pooled": 0.9097,
+  "precision": 0.9274,
+  "recall": 0.8927
+ },
+ "external": {
+  "n": 38,
+  "dice_mean": 0.6712,
+  "dice_ci95": [
+   0.5861,
+   0.7499
+  ],
+  "dice_median": 0.769,
+  "iou_mean": 0.5523,
+  "dice_pixel_pooled": 0.6475,
+  "precision": 0.9916,
+  "recall": 0.4807
+ },
+ "self_check": {
+  "bad_outline_is_dice_below": 0.7,
+  "auroc": 0.8927,
+  "auroc_external": 0.8348,
+  "agreement_min": 0.962,
+  "accepted_share": 0.625,
+  "dice_when_accepted": 0.9139,
+  "dice_when_rejected": 0.709
+ },
+ "area_range": {
+  "target_coverage": 0.9,
+  "ratio_low": 0.826,
+  "ratio_high": 1.284,
+  "dev_n": 64,
+  "test_coverage": 0.918,
+  "test_n": 122,
+  "external_coverage": 0.4,
+  "external_n": 15
+ },
+ "by_skin_tone": {
+  "Lighter (ITA over 28)": {
+   "n": 116,
+   "dice_mean": 0.8804,
+   "dice_ci95": [
+    0.8554,
+    0.9005
+   ]
+  },
+  "Medium (ITA 10 to 28)": {
+   "n": 25,
+   "dice_mean": 0.834,
+   "dice_ci95": [
+    0.7689,
+    0.8876
+   ]
+  },
+  "Darker (ITA under 10)": {
+   "n": 54,
+   "dice_mean": 0.7859,
+   "dice_ci95": [
+    0.7174,
+    0.8463
+   ]
+  }
+ }
+}

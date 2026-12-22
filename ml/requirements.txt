@@ -1,0 +1,9 @@
+torch>=2.6
+timm>=1.0
+numpy
+opencv-python-headless>=4.10
+scikit-learn
+joblib
+onnx
+onnxscript
+onnxruntime

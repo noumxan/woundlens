@@ -1,0 +1,15 @@
+{
+ "n_photos": 300,
+ "target_coverage": 0.9,
+ "coverage": 0.997,
+ "median_width": 0.17,
+ "false_change_rate": {
+  "certainty": 0.013,
+  "ten_percent_rule": 0.107
+ },
+ "detects_true_shrinkage": {
+  "10%": 0.4,
+  "20%": 0.8,
+  "30%": 0.953
+ }
+}

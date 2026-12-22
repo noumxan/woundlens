@@ -1,0 +1,169 @@
+{
+ "args": {
+  "encoder_weights": "weights/mobilenetv2_imagenet.pt",
+  "epochs": 26,
+  "batch": 8,
+  "lr": 0.002,
+  "seed": 0,
+  "name": "seg"
+ },
+ "best_dev_dice": 0.836,
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 1.4765,
+   "dev_dice": 0.5116,
+   "sec": 134.2
+  },
+  {
+   "epoch": 2,
+   "loss": 0.7764,
+   "dev_dice": 0.7095,
+   "sec": 120.7
+  },
+  {
+   "epoch": 3,
+   "loss": 0.415,
+   "dev_dice": 0.7899,
+   "sec": 152.5
+  },
+  {
+   "epoch": 4,
+   "loss": 0.3186,
+   "dev_dice": 0.7264,
+   "sec": 134.1
+  },
+  {
+   "epoch": 5,
+   "loss": 0.2749,
+   "dev_dice": 0.7997,
+   "sec": 128.1
+  },
+  {
+   "epoch": 6,
+   "loss": 0.2453,
+   "dev_dice": 0.8019,
+   "sec": 118.1
+  },
+  {
+   "epoch": 7,
+   "loss": 0.2366,
+   "dev_dice": 0.8067,
+   "sec": 151.3
+  },
+  {
+   "epoch": 8,
+   "loss": 0.2208,
+   "dev_dice": 0.8293,
+   "sec": 588.1
+  },
+  {
+   "epoch": 9,
+   "loss": 0.2188,
+   "dev_dice": 0.8285,
+   "sec": 157.6
+  },
+  {
+   "epoch": 10,
+   "loss": 0.2164,
+   "dev_dice": 0.8234,
+   "sec": 115.6
+  },
+  {
+   "epoch": 11,
+   "loss": 0.1971,
+   "dev_dice": 0.8142,
+   "sec": 133.1
+  },
+  {
+   "epoch": 12,
+   "loss": 0.1916,
+   "dev_dice": 0.8094,
+   "sec": 117.1
+  },
+  {
+   "epoch": 13,
+   "loss": 0.1866,
+   "dev_dice": 0.8241,
+   "sec": 274.7
+  },
+  {
+   "epoch": 14,
+   "loss": 0.1821,
+   "dev_dice": 0.8181,
+   "sec": 330.8
+  },
+  {
+   "epoch": 15,
+   "loss": 0.1859,
+   "dev_dice": 0.8275,
+   "sec": 172.7
+  },
+  {
+   "epoch": 16,
+   "loss": 0.1869,
+   "dev_dice": 0.8307,
+   "sec": 166.5
+  },
+  {
+   "epoch": 17,
+   "loss": 0.1752,
+   "dev_dice": 0.8353,
+   "sec": 123.2
+  },
+  {
+   "epoch": 18,
+   "loss": 0.1725,
+   "dev_dice": 0.8324,
+   "sec": 141.1
+  },
+  {
+   "epoch": 19,
+   "loss": 0.1696,
+   "dev_dice": 0.8218,
+   "sec": 138.9
+  },
+  {
+   "epoch": 20,
+   "loss": 0.1708,
+   "dev_dice": 0.8298,
+   "sec": 130.7
+  },
+  {
+   "epoch": 21,
+   "loss": 0.1654,
+   "dev_dice": 0.8324,
+   "sec": 133.5
+  },
+  {
+   "epoch": 22,
+   "loss": 0.1635,
+   "dev_dice": 0.834,
+   "sec": 121.2
+  },
+  {
+   "epoch": 23,
+   "loss": 0.1595,
+   "dev_dice": 0.836,
+   "sec": 129.4
+  },
+  {
+   "epoch": 24,
+   "loss": 0.1626,
+   "dev_dice": 0.8304,
+   "sec": 121.7
+  },
+  {
+   "epoch": 25,
+   "loss": 0.1647,
+   "dev_dice": 0.8358,
+   "sec": 129.1
+  },
+  {
+   "epoch": 26,
+   "loss": 0.1621,
+   "dev_dice": 0.8329,
+   "sec": 127.9
+  }
+ ]
+}

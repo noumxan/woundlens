@@ -1,0 +1,44 @@
+{
+ "dataset": "DFUTissue (labelled part)",
+ "n": {
+  "train": 78,
+  "dev": 16,
+  "test": 16
+ },
+ "dev": {
+  "fibrin": {
+   "dice": 0.477,
+   "iou": 0.3132,
+   "images_with_class": 11
+  },
+  "granulation": {
+   "dice": 0.6589,
+   "iou": 0.4914,
+   "images_with_class": 11
+  },
+  "callus": {
+   "dice": 0.5518,
+   "iou": 0.381,
+   "images_with_class": 10
+  },
+  "mean_dice": 0.5626
+ },
+ "test": {
+  "fibrin": {
+   "dice": 0.7374,
+   "iou": 0.5841,
+   "images_with_class": 6
+  },
+  "granulation": {
+   "dice": 0.9215,
+   "iou": 0.8544,
+   "images_with_class": 14
+  },
+  "callus": {
+   "dice": 0.7155,
+   "iou": 0.557,
+   "images_with_class": 16
+  },
+  "mean_dice": 0.7915
+ }
+}

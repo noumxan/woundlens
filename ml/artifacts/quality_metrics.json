@@ -1,0 +1,51 @@
+{
+ "n_photos": {
+  "train": 706,
+  "dev": 97,
+  "test": 200
+ },
+ "variants_per_photo": 6,
+ "thresholds": {
+  "log_laplacian_min": 3.3228,
+  "bright_clip_max": 0.14714,
+  "p90_luma_min": 88.36
+ },
+ "classical_thresholds": {
+  "balanced_accuracy": 0.9844,
+  "auroc": null,
+  "correct_by_condition": {
+   "original": 1.0,
+   "mild": 0.98,
+   "blur": 1.0,
+   "motion": 0.945,
+   "overexposed": 0.97,
+   "underexposed": 1.0
+  }
+ },
+ "logistic_regression": {
+  "balanced_accuracy": 0.9719,
+  "auroc": 0.9926,
+  "correct_by_condition": {
+   "original": 1.0,
+   "mild": 0.96,
+   "blur": 1.0,
+   "motion": 0.935,
+   "overexposed": 0.92,
+   "underexposed": 1.0
+  },
+  "dev_balanced_accuracy": 0.9781
+ },
+ "gradient_boosting": {
+  "balanced_accuracy": 0.9888,
+  "auroc": 0.9996,
+  "correct_by_condition": {
+   "original": 0.995,
+   "mild": 0.985,
+   "blur": 1.0,
+   "motion": 0.975,
+   "overexposed": 0.975,
+   "underexposed": 1.0
+  },
+  "dev_balanced_accuracy": 0.9871
+ }
+}
