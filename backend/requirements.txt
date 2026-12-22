@@ -9,5 +9,5 @@ python-multipart>=0.0.9
 numpy>=2.0
 opencv-python-headless>=4.10
 onnxruntime>=1.19
-pillow>=10
+pillow>=13
 alembic>=1.14

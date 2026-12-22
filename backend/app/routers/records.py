@@ -49,7 +49,7 @@ def decode_image(raw: bytes) -> np.ndarray:
 def exif_date(raw: bytes) -> date | None:
     """Day the camera says the photo was taken. Read before the EXIF block is thrown away."""
     try:
-        exif = PILImage.open(io.BytesIO(raw)).getexif()
+        exif = PILImage.open(io.BytesIO(raw), formats=("JPEG", "PNG")).getexif()
         text = exif.get_ifd(0x8769).get(36867) or exif.get(306)
         return datetime.strptime(str(text)[:10], "%Y:%m:%d").date() if text else None
     except (OSError, ValueError, SyntaxError):
