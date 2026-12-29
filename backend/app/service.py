@@ -127,6 +127,7 @@ def assessment_out(a: Assessment) -> dict:
         "taken_on": a.taken_on,
         "exudate": a.exudate,
         "pain": a.pain,
+        "pain_unable": a.pain_unable,
         "notes": a.notes,
         "author": a.author.name,
         "image": {"id": a.image.id, "url": sign_image(a.image.id), "width": a.image.width, "height": a.image.height},

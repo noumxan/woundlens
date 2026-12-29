@@ -190,6 +190,7 @@ def add_assessment(
     camera_date: PastDate | None = Form(None),
     exudate: Exudate = Form(),
     pain: int | None = Form(None, ge=0, le=10),
+    pain_unable: bool = Form(False),
     notes: Notes = Form(""),
     db: Session = Depends(get_db),
     user: User = Depends(require("nurse", "specialist")),
@@ -197,10 +198,14 @@ def add_assessment(
     e = owned(db, Episode, eid, user)
     if taken_on > date.today():
         raise HTTPException(422, "The assessment date is in the future.")
+    # in user testing two of five people sent a visit with no pain score and never noticed
+    if (pain is None) != pain_unable:
+        raise HTTPException(422, "Record a pain score, or say the patient cannot give one.")
     raw = photo.file.read(settings.max_upload_mb * 1024 * 1024 + 1)
     img = decode_image(raw)
     replace_failed(db, e, user, taken_on)
     a = store_assessment(db, e, user, img, taken_on, exudate, pain, notes, camera_date or exif_date(raw))
+    a.pain_unable = pain_unable
     try:
         db.flush()
     except IntegrityError:

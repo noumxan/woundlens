@@ -79,6 +79,7 @@ export async function demo(path: string, init: RequestInit & { json?: unknown } 
       compared_with: prev.id,
       exudate: String(f.get('exudate')),
       pain: f.get('pain') ? +String(f.get('pain')) : null,
+      pain_unable: f.get('pain_unable') === 'true',
       notes: '',
       author: 'Maya Patel',
       image: { id: 0, url: s.image, width: s.analysis.width, height: s.analysis.height },

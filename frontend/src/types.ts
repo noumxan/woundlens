@@ -98,6 +98,7 @@ export interface Assessment {
   taken_on: string
   exudate: string
   pain: number | null
+  pain_unable?: boolean
   notes: string
   author: string
   image: { id: number; url: string; width: number; height: number }

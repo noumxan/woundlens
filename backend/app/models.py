@@ -15,6 +15,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -114,6 +115,7 @@ class Assessment(Base):
     taken_on: Mapped[date] = mapped_column(Date)
     exudate: Mapped[str] = mapped_column(String(12))  # none | light | moderate | heavy
     pain: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    pain_unable: Mapped[bool] = mapped_column(default=False, server_default=false())
     notes: Mapped[str] = mapped_column(Text, default="")
     signs: Mapped[list] = mapped_column(JSON, default=list)
     red_flags: Mapped[list] = mapped_column(JSON, default=list)

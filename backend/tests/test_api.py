@@ -111,7 +111,7 @@ def test_upload_checks(client, auth, add_visit, shoot, episode):
             f"/api/episodes/{episode}/assessments",
             headers=h,
             files={"photo": ("a.jpg", raw)},
-            data={"taken_on": day, "exudate": "light", **d},
+            data={"taken_on": day, "exudate": "light", "pain": 3, **d},
         ).status_code
     )  # noqa: E731
     assert post(b"<svg onload=alert(1)>") == 415
@@ -143,7 +143,7 @@ def test_compare_needs_the_same_wound(client, auth, add_visit, shoot, episode):
         f"/api/episodes/{e2}/assessments",
         headers=h,
         files={"photo": ("a.jpg", jpeg(shoot().image))},
-        data={"taken_on": "2026-10-02", "exudate": "none"},
+        data={"taken_on": "2026-10-02", "exudate": "none", "pain": 0},
     ).json()
     assert client.get(f"/api/compare/{a['id']}/{b['id']}", headers=h).status_code == 422
 

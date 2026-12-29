@@ -41,7 +41,7 @@ def test_camera_date_and_reused_photo(client, auth, episode, shoot):
             f"/api/episodes/{episode}/assessments",
             headers=h,
             files={"photo": ("a.jpg", buf.getvalue())},
-            data={"taken_on": d, "exudate": "light"},
+            data={"taken_on": d, "exudate": "light", "pain": 3},
         ).json()
         for d in ("2026-10-01", "2026-10-08")
     ]
@@ -116,3 +116,26 @@ def test_tapping_the_wound_outlines_it(client, auth, add_visit, shoot):
     mx, my = np.mean(a["quality"]["marker"]["corners"], axis=0)
     assert client.post(url, json={"x": mx, "y": my}, headers=auth()).json()["polygon"] is None, "tapped the marker"
     assert client.post(url, json={"x": 19000, "y": 1}, headers=auth()).status_code == 422
+
+
+def test_a_visit_needs_a_pain_score_or_a_reason(client, auth, episode, shoot):
+    """Found in user testing: two of five people sent a visit without one, and the app let them."""
+    h, img = auth(), jpeg(shoot().image)
+
+    def send(day, **d):
+        return client.post(
+            f"/api/episodes/{episode}/assessments",
+            headers=h,
+            data={"taken_on": day, "exudate": "light", **d},
+            files={"photo": ("a.jpg", img, "image/jpeg")},
+        )
+
+    assert send("2026-10-02").status_code == 422
+    assert send("2026-10-02", pain=4, pain_unable=True).status_code == 422
+    for day, d, words in (
+        ("2026-10-02", {"pain": 0}, "Pain 0/10."),
+        ("2026-10-03", {"pain_unable": True}, "Patient could not give a pain score."),
+    ):
+        r = send(day, **d)
+        assert r.status_code == 201, r.text
+        assert words in client.get(f"/api/assessments/{r.json()['id']}/handover", headers=h).json()["assessment"]

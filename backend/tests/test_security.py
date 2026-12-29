@@ -166,7 +166,7 @@ def test_a_demo_cannot_fill_the_database(client, monkeypatch, shoot):
     def send(day):
         return client.post(
             f"/api/episodes/{eid}/assessments",
-            data={"taken_on": str(date(1990, 1, 1) + timedelta(day)), "exudate": "none"},
+            data={"taken_on": str(date(1990, 1, 1) + timedelta(day)), "exudate": "none", "pain": 0},
             files={"photo": ("a.jpg", img, "image/jpeg")},
             headers=h,
         )

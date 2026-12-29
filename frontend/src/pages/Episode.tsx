@@ -273,7 +273,7 @@ export default function EpisodePage() {
               <div>
                 <dt>Pain</dt>
                 <dd>
-                  {a.pain ?? 'Not asked'}
+                  {a.pain ?? (a.pain_unable ? 'Could not say' : 'Not recorded')}
                   {a.pain !== null && '/10'}
                 </dd>
               </div>

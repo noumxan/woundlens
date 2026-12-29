@@ -1909,6 +1909,11 @@
       ],
       "title": "Pain"
      },
+     "pain_unable": {
+      "type": "boolean",
+      "title": "Pain Unable",
+      "default": false
+     },
      "notes": {
       "type": "string",
       "title": "Notes",

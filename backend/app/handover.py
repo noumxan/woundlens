@@ -72,7 +72,11 @@ def build(a: Assessment, out: dict, flags: list[dict], care_prompts: list[dict] 
             for x in (
                 f"Area {size}.{trend}",
                 f"Exudate {a.exudate}.",
-                f"Pain {a.pain}/10." if a.pain is not None else "",
+                f"Pain {a.pain}/10."
+                if a.pain is not None
+                else "Patient could not give a pain score."
+                if a.pain_unable
+                else "Pain not recorded.",
                 f"Wound bed: {', '.join(f'{v}% {k}' for k, v in bed['tissue'].items())}." if bed.get("tissue") else "",
                 f"Surrounding skin: {', '.join(nursing.SKIN[k] for k in bed['skin']).lower()}."
                 if bed.get("skin")

@@ -119,7 +119,7 @@ export default function Visit() {
   const [error, setError] = useState('')
   const [camera, setCamera] = useState(false)
   const [exudate, setExudate] = useState('')
-  const [pain, setPain] = useState<number | null>(null)
+  const [pain, setPain] = useState<number | 'unable' | null>(null)
   const [a, setA] = useState<Assessment | null>(null)
   const [poly, setPoly] = useState<Pt[]>([])
   const [source, setSource] = useState<'manual' | 'model' | 'model_edited'>('manual')
@@ -165,6 +165,8 @@ export default function Visit() {
         .catch(() => {})
   }, [])
 
+  // two of five testers sent a visit with no pain score, so both are asked for before the photo
+  const missing = [!exudate && 'exudate', pain === null && 'a pain score'].filter(Boolean).join(' and ')
   const upload = (b: Blob | null) =>
     act(async () => {
       setCamera(false)
@@ -176,7 +178,8 @@ export default function Visit() {
       }
       f.append('taken_on', new Date().toLocaleDateString('en-CA'))
       f.append('exudate', exudate)
-      if (pain !== null) f.append('pain', String(pain))
+      if (pain === 'unable') f.append('pain_unable', 'true')
+      else f.append('pain', String(pain))
       const x = await api<Assessment>(`/episodes/${id}/assessments`, { method: 'POST', body: f })
       const full = (await api<Episode>(`/episodes/${id}`)).assessments.find((q) => q.id === x.id) ?? x
       setA(full)
@@ -308,15 +311,25 @@ export default function Visit() {
                       </button>
                     ))}
                   </div>
+                  <div className="chips">
+                    <button
+                      type="button"
+                      className="chip"
+                      aria-pressed={pain === 'unable'}
+                      onClick={() => setPain(pain === 'unable' ? null : 'unable')}
+                    >
+                      Cannot give a score
+                    </button>
+                  </div>
                 </div>
                 {(DEMO || sandbox) && (
                   <div className="field">
-                    <span>{exudate ? 'Choose a photo to submit' : 'Choose the exudate first, then a photo'}</span>
+                    <span>{missing ? `Add ${missing} first, then choose a photo` : 'Choose a photo to submit'}</span>
                     <div className="samples">
                       {samples.map((s, i) => (
                         <button
                           key={s.name}
-                          disabled={!exudate || busy}
+                          disabled={!!missing || busy}
                           onClick={() => {
                             pickSample(i)
                             if (DEMO) upload(null)
@@ -330,24 +343,25 @@ export default function Visit() {
                     </div>
                   </div>
                 )}
+                {!DEMO && missing && !sandbox && <p className="small">Add {missing} to take the photo.</p>}
                 {!DEMO && (
                   <div className="v-foot">
                     <button
                       className={`btn ${sandbox ? 'ghost' : 'primary'}`}
-                      disabled={!exudate || busy}
+                      disabled={!!missing || busy}
                       onClick={() => setCamera(true)}
                     >
                       <Icon name="camera" />
                       {busy ? 'Checking the photo' : 'Take photo'}
                     </button>
-                    <label className={`btn ghost ${!exudate || busy ? 'off' : ''}`}>
+                    <label className={`btn ghost ${!!missing || busy ? 'off' : ''}`}>
                       <Icon name="upload" />
                       Choose a photo
                       <input
                         className="sr"
                         type="file"
                         accept="image/jpeg,image/png"
-                        disabled={!exudate || busy}
+                        disabled={!!missing || busy}
                         onChange={(x) => {
                           const f = x.target.files?.[0]
                           if (f) upload(f)

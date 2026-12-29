@@ -14,7 +14,7 @@ from app.db import SessionLocal
 from app.migrate import config
 from app.models import AuditLog, Blob, Image, Patient, User, Workspace
 
-FORM = {"taken_on": date.today().isoformat(), "exudate": "light"}
+FORM = {"taken_on": date.today().isoformat(), "exudate": "light", "pain": 3}
 
 
 def start(client, role="nurse"):
