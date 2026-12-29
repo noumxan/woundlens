@@ -72,6 +72,9 @@ function keep(r: SignedIn): User {
 }
 
 export function signOut() {
+  // also ends the session on the server, so a copied token stops working
+  if (token && !DEMO)
+    fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {})
   token = null
   try {
     sessionStorage.removeItem(KEY)

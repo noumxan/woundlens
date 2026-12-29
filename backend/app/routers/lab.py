@@ -7,7 +7,7 @@ import io
 import json
 
 import numpy as np
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -21,7 +21,7 @@ from ..evidence.measure import area_cm2, polygon_area, validate
 from ..models import AuditLog, StudyResponse, User
 from ..schemas import AreaIn, StudyIn
 from ..security import audit, current_user, require, verify_audit
-from .records import decode_image
+from .records import decode_image, model_run
 
 router = APIRouter(prefix="/api", tags=["lab"])
 
@@ -41,7 +41,7 @@ def model_metrics():
     return out
 
 
-@router.post("/lab/analyse")
+@router.post("/lab/analyse", dependencies=[Depends(model_run)])
 def analyse(
     photo: UploadFile = File(), x: float | None = None, y: float | None = None, user: User = Depends(current_user)
 ):
@@ -94,12 +94,11 @@ def audit_verify(db: Session = Depends(get_db), user: User = Depends(require("ad
 
 
 @router.get("/audit")
-def audit_log(limit: int = 100, db: Session = Depends(get_db), user: User = Depends(require("admin"))):
+def audit_log(
+    limit: int = Query(100, ge=1, le=500), db: Session = Depends(get_db), user: User = Depends(require("admin"))
+):
     rows = db.scalars(
-        select(AuditLog)
-        .where(AuditLog.workspace_id == user.workspace_id)
-        .order_by(AuditLog.id.desc())
-        .limit(min(limit, 500))
+        select(AuditLog).where(AuditLog.workspace_id == user.workspace_id).order_by(AuditLog.id.desc()).limit(limit)
     )
     return [{"at": r.at, "user": r.user, "action": r.action, "target": r.target, "detail": r.detail} for r in rows]
 
@@ -131,6 +130,11 @@ def study_answer(body: StudyIn, db: Session = Depends(get_db), _: None = Depends
     return {"saved": True}
 
 
+def _plain(v):
+    """Stops a spreadsheet from running an answer as a formula."""
+    return f"'{v}" if isinstance(v, str) and v[:1] in "=+-@\t\r" and v else v
+
+
 @router.get("/study-export.csv", response_class=PlainTextResponse)
 def study_export(db: Session = Depends(get_db), user: User = Depends(require("admin"))):
     if user.workspace.demo:
@@ -140,7 +144,7 @@ def study_export(db: Session = Depends(get_db), user: User = Depends(require("ad
     cols = ["participant", "task", "condition", "answer", "correct", "confidence", "millis", "at"]
     w.writerow(cols)
     for r in db.scalars(select(StudyResponse).order_by(StudyResponse.id)):
-        w.writerow([getattr(r, c) for c in cols])
+        w.writerow([_plain(getattr(r, c)) for c in cols])
     audit(db, user, "study_exported", "study")
     db.commit()
     return buf.getvalue()

@@ -1,7 +1,7 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_validator, model_validator
 
 from .nursing import (
     ACTIONS,
@@ -19,34 +19,63 @@ from .nursing import (
 from .safety import ALL_SIGNS, RED_FLAGS
 
 Exudate = Literal["none", "light", "moderate", "heavy"]
+Id = Annotated[int, Field(ge=1, le=2**31 - 1)]  # the largest number the database column holds
+
+
+def _past(d: date) -> date:
+    if not date(1900, 1, 1) <= d <= date.today():
+        raise ValueError("Use a real date that is not in the future.")
+    return d
+
+
+def _no_control(s: str) -> str:
+    if any(ord(c) < 32 and c not in "\n\r\t" or ord(c) == 127 for c in s):
+        raise ValueError("Remove the hidden characters.")
+    return s
+
+
+PastDate = Annotated[date, AfterValidator(_past)]
+Line = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80, pattern=r"^[^\x00-\x1f\x7f]*$")
+]
+Notes = Annotated[str, Field(max_length=2000), AfterValidator(_no_control)]
+Coord = Annotated[float, Field(ge=-20000, le=40000, allow_inf_nan=False)]
+Point = tuple[Coord, Coord]
 
 
 class PatientIn(BaseModel):
     code: str = Field(pattern=r"^WL-\d{4}$")
-    name: str = Field(min_length=2, max_length=80)
-    birth_year: int = Field(ge=1900, le=2026)
+    name: Line
+    birth_year: int = Field(ge=1900)
+
+    @field_validator("birth_year")
+    @classmethod
+    def born(cls, v: int) -> int:
+        if v > date.today().year:
+            raise ValueError("The birth year is in the future.")
+        return v
 
 
 class EpisodeIn(BaseModel):
-    site: str = Field(min_length=2, max_length=80)
-    started_on: date
+    site: Line
+    started_on: PastDate
 
 
 class BoundaryIn(BaseModel):
-    polygon: list[tuple[float, float]] = Field(min_length=3, max_length=400)
+    polygon: list[Point] = Field(min_length=3, max_length=400)
     source: Literal["manual", "model", "model_edited"] = "manual"
 
 
 class AreaIn(BaseModel):
-    polygon: list[tuple[float, float]] = Field(min_length=3, max_length=400)
-    corners: list[tuple[float, float]] = Field(min_length=4, max_length=4)
+    polygon: list[Point] = Field(min_length=3, max_length=400)
+    corners: list[Point] = Field(min_length=4, max_length=4)
     width: int = Field(gt=0, le=20000)
     height: int = Field(gt=0, le=20000)
 
 
 class TapIn(BaseModel):
-    x: float = Field(ge=0, le=20000)
-    y: float = Field(ge=0, le=20000)
+    x: float = Field(ge=0, le=20000, allow_inf_nan=False)
+    y: float = Field(ge=0, le=20000, allow_inf_nan=False)
 
 
 class ObservationsIn(BaseModel):
@@ -106,7 +135,7 @@ class ProfileIn(BaseModel):
     type: str = "unknown"
     category: Literal["1", "2", "3", "4", "mucosal"] | None = None
     abpi: float | None = Field(default=None, ge=0.1, le=2.0)
-    abpi_on: date | None = None
+    abpi_on: PastDate | None = None
     leg: bool = False
     factors: list[str] = Field(default=[], max_length=20)
     allergies: list[str] = Field(default=[], max_length=10)

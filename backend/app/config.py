@@ -4,6 +4,8 @@ from pathlib import Path
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# a second guard against image bombs. OpenCV reads it when it is first imported
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", "30000000")
 ROOT = Path(__file__).resolve().parents[1]
 SERVERLESS = bool(os.environ.get("VERCEL"))
 # serverless hosts only allow writing to /tmp, and wipe it when an instance stops
@@ -27,7 +29,21 @@ class Settings(BaseSettings):
     demo_enabled: bool = True  # lets anyone open a private workspace of fictional records
     demo_hours: int = 24
     demo_per_hour: int = 200
+    demo_per_visitor: int = 40  # an hour. People at one event can share an address
+    demo_storage_mb: int = 30  # photos one demo workspace may keep
+    storage_mb: int = 300  # photos all demo workspaces may keep together
+    photos_per_visitor: int = 300  # model runs each ten minutes
+    # a header the proxy in front always overwrites. Empty means use the direct connection
+    ip_header: str = "x-real-ip" if SERVERLESS else ""
+    max_megapixels: float = 25
     study_enabled: bool = not SERVERLESS  # the user study has no sign-in, so it is off on the public site
+
+    @field_validator("secret")
+    @classmethod
+    def long_enough(cls, v: str) -> str:
+        if v and len(v) < 32:
+            raise ValueError("WOUNDLENS_SECRET needs 32 characters or more. Try: openssl rand -hex 32")
+        return v
 
     @field_validator("database_url")
     @classmethod

@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -28,6 +30,23 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 for r in (auth.router, records.router, glass.router, lab.router):
     app.include_router(r)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(_: Request, err: RequestValidationError) -> JSONResponse:
+    """Says what is wrong without repeating what was sent, which could be a password, or a value JSON cannot hold."""
+    return JSONResponse({"detail": [{"loc": list(e["loc"]), "msg": e["msg"]} for e in err.errors()]}, 422)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    size = request.headers.get("content-length", "0")
+    if not size.isdigit() or int(size) > (settings.max_upload_mb + 1) * 1024 * 1024:
+        return JSONResponse({"detail": "That is too large to send."}, 413)
+    r = await call_next(request)
+    r.headers.setdefault("Cache-Control", "no-store")  # records must not stay in a browser or proxy
+    r.headers["X-Content-Type-Options"] = "nosniff"
+    return r
 
 
 @app.get("/api/health")

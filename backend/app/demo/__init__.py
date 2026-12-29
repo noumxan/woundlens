@@ -26,6 +26,8 @@ from ..models import (
     Measurement,
     Patient,
     QualityReport,
+    RateHit,
+    RevokedToken,
     User,
     Workspace,
 )
@@ -117,5 +119,9 @@ def purge(db: Session, limit: int = 20) -> int:
         used = set(db.scalars(select(Image.sha256).where(Image.sha256.in_(keys))))
         for key in keys - used:
             storage.remove(db, key)
+    now = datetime.now(UTC)
+    db.execute(delete(RateHit).where(RateHit.ends < int(now.timestamp())))
+    db.execute(delete(RevokedToken).where(RevokedToken.expires < now))
+    db.execute(delete(AuditLog).where(AuditLog.workspace_id.is_(None), AuditLog.at < now - timedelta(days=30)))
     db.flush()
     return len(due)

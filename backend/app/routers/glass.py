@@ -11,16 +11,19 @@ import hmac
 import secrets
 from datetime import UTC, date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
 from ..evidence import quality
+from ..limits import hit, visitor
 from ..models import Assessment, Episode, GlassSession, User
+from ..schemas import Id
 from ..security import audit, current_user, require
 from ..service import assessment_out
-from .records import decode_image, owned, replace_failed, store_assessment
+from .records import decode_image, model_run, owned, replace_failed, store_assessment
 
 router = APIRouter(prefix="/api/glass", tags=["glass"])
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -28,7 +31,8 @@ COMMANDS = {"capture", "next", "help"}
 
 
 def _live(db: Session, code: str) -> GlassSession:
-    g = db.get(GlassSession, code.upper())
+    code = code.upper()
+    g = db.get(GlassSession, code) if len(code) == 6 and set(code) <= set(ALPHABET) else None
     exp = g and (g.expires if g.expires.tzinfo else g.expires.replace(tzinfo=UTC))
     if g is None or exp < datetime.now(UTC):
         raise HTTPException(404, "This code has expired. Make a new one on the phone.")
@@ -43,7 +47,7 @@ def paired(code: str, x_glass_key: str = Header(), db: Session = Depends(get_db)
 
 
 @router.post("/sessions", status_code=201)
-def start(episode_id: int, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))):
+def start(episode_id: Id, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))):
     owned(db, Episode, episode_id, user)
     code = "".join(secrets.choice(ALPHABET) for _ in range(6))
     db.add(
@@ -57,12 +61,18 @@ def start(episode_id: int, db: Session = Depends(get_db), user: User = Depends(r
 
 
 @router.post("/{code}/claim")
-def claim(code: str, db: Session = Depends(get_db)):
+def claim(request: Request, code: str, db: Session = Depends(get_db)):
+    hit(db, f"claim:{visitor(request)}", 20, 600)  # codes are short, so guessing must be slow
     g = _live(db, code)
-    if g.key_hash:
-        raise HTTPException(409, "This code is already in use.")
     key = secrets.token_urlsafe(24)
-    g.key_hash = hashlib.sha256(key.encode()).hexdigest()
+    # one statement, so two people claiming at once cannot both win
+    won = db.execute(
+        update(GlassSession)
+        .where(GlassSession.code == g.code, GlassSession.key_hash.is_(None))
+        .values(key_hash=hashlib.sha256(key.encode()).hexdigest())
+    )
+    if won.rowcount != 1:
+        raise HTTPException(409, "This code is already in use.")
     audit(db, db.get(User, g.user_id), "glasses_paired", f"episode:{g.episode_id}")
     db.commit()
     return {"key": key}
@@ -101,7 +111,7 @@ def command(name: str, g: GlassSession = Depends(paired), db: Session = Depends(
     return {"ok": True}
 
 
-@router.post("/{code}/photo", status_code=201)
+@router.post("/{code}/photo", status_code=201, dependencies=[Depends(model_run)])
 def photo(photo: UploadFile = File(), g: GlassSession = Depends(paired), db: Session = Depends(get_db)):
     """A frame from the glasses camera. A grade C frame is refused so it can be retaken on the spot."""
     img = decode_image(photo.file.read(settings.max_upload_mb * 1024 * 1024 + 1))
@@ -149,7 +159,7 @@ def phone(code: str, db: Session = Depends(get_db), user: User = Depends(current
 
 
 @router.post("/{code}/link/{aid}")
-def link(code: str, aid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def link(code: str, aid: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     g = _live(db, code)
     a = db.get(Assessment, aid)
     if g.user_id != user.id or a is None or a.episode_id != g.episode_id:

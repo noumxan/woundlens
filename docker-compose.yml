@@ -9,6 +9,7 @@ services:
     environment:
       WOUNDLENS_DATABASE_URL: postgresql+psycopg://woundlens:${DB_PASSWORD}@db/woundlens
       WOUNDLENS_SECRET: "${WOUNDLENS_SECRET:?set WOUNDLENS_SECRET in .env}"
+      WOUNDLENS_IP_HEADER: x-real-ip
       WOUNDLENS_STORAGE: /data/images
       WOUNDLENS_METRICS_DIR: /metrics
     volumes: ["images:/data", "./ml/artifacts:/metrics:ro"]

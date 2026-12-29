@@ -12,7 +12,7 @@ from functools import lru_cache
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
@@ -20,7 +20,8 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .db import SessionLocal, get_db
-from .models import AppSecret, AuditLog, User
+from .limits import hit
+from .models import AppSecret, AuditLog, RevokedToken, User
 
 
 def as_utc(t: datetime) -> datetime:
@@ -61,21 +62,30 @@ def signing_key() -> str:
 
 def make_token(user: User) -> str:
     exp = datetime.now(UTC) + timedelta(minutes=settings.token_minutes)
-    return jwt.encode({"sub": str(user.id), "ws": user.workspace_id, "exp": exp}, signing_key(), algorithm="HS256")
+    return jwt.encode(
+        {"sub": str(user.id), "ws": user.workspace_id, "exp": exp, "jti": secrets.token_hex(16)},
+        signing_key(),
+        algorithm="HS256",
+    )
 
 
-def current_user(token: str = Depends(oauth2), db: Session = Depends(get_db)) -> User:
+def current_user(request: Request, token: str = Depends(oauth2), db: Session = Depends(get_db)) -> User:
     try:
         claims = jwt.decode(token, signing_key(), algorithms=["HS256"])
         uid, ws = int(claims["sub"]), claims["ws"]
-    except (jwt.PyJWTError, KeyError, ValueError):
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
         raise HTTPException(401, "Sign in again.") from None
+    jti = claims.get("jti")
+    if jti and db.get(RevokedToken, jti):
+        raise HTTPException(401, "Sign in again.")
     user = db.get(User, uid)
     # the workspace check stops an old token reaching someone else if ids are ever reused
     if user is None or user.workspace_id != ws:
         raise HTTPException(401, "Sign in again.")
     if user.workspace.expires_at and as_utc(user.workspace.expires_at) < datetime.now(UTC):
         raise HTTPException(401, "This demo workspace has expired. Start a new one.")
+    hit(db, f"user:{uid}", 400, 60)
+    request.state.claims = claims
     return user
 
 
@@ -100,7 +110,7 @@ def sign_image(image_id: int) -> str:
 
 
 def check_image_signature(image_id: int, exp: int, sig: str) -> None:
-    if exp < time.time() or not hmac.compare_digest(sig, _sig(image_id, exp)):
+    if exp < time.time() or not hmac.compare_digest(sig.encode(), _sig(image_id, exp).encode()):
         raise HTTPException(403, "This image link has expired.")
 
 

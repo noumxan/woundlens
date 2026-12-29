@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
+from .config import SERVERLESS
 from .db import Base, SessionLocal, engine
 from .evidence.phantom import make_scene, photograph
 from .models import Episode, Patient, User, Workspace
@@ -174,6 +175,9 @@ def seed(db) -> None:
 
 
 if __name__ == "__main__":
+    # these accounts have a password that is printed in the README, so they must never reach a public server
+    if SERVERLESS or engine.url.host not in (None, "", "localhost", "127.0.0.1", "db"):
+        sys.exit("Refused: demo accounts have a public password. Only seed a database on your own computer.")
     if "--reset" in sys.argv:
         Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)

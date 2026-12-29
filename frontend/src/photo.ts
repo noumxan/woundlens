@@ -1,3 +1,4 @@
+const PIXELS = 24_900_000 // the server refuses photos over 25 megapixels
 const LIMIT = 3_800_000 // hosted functions refuse bodies over about 4.5 MB
 
 /** The day the camera says the photo was taken. The earliest date in the EXIF block is the original. */
@@ -12,8 +13,8 @@ export async function cameraDate(b: Blob): Promise<string | null> {
 /** Shrinks only photos too big to send. The camera date is read first, because shrinking removes it. */
 export async function readyToSend(b: Blob): Promise<{ photo: Blob; date: string | null }> {
   const date = await cameraDate(b)
-  if (b.size <= LIMIT) return { photo: b, date }
   const img = await createImageBitmap(b)
+  if (b.size <= LIMIT && img.width * img.height <= PIXELS) return { photo: b, date }
   for (const side of [3200, 2400, 1800]) {
     const k = Math.min(1, side / Math.max(img.width, img.height))
     const c = document.createElement('canvas')

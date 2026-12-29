@@ -5,10 +5,10 @@ from datetime import date, datetime
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, Response
 from PIL import Image as PILImage
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,9 +17,33 @@ from ..config import settings
 from ..db import get_db
 from ..evidence import measure, quality, segment
 from ..evidence.compare import compare
-from ..models import Assessment, Episode, GlassSession, Image, IndicatorEvent, Measurement, Patient, QualityReport, User
+from ..limits import hit, visitor
+from ..models import (
+    Assessment,
+    Blob,
+    Episode,
+    GlassSession,
+    Image,
+    IndicatorEvent,
+    Measurement,
+    Patient,
+    QualityReport,
+    User,
+)
 from ..rules import RULES_VERSION
-from ..schemas import BoundaryIn, EpisodeIn, Exudate, ObservationsIn, PatientIn, ProfileIn, RecordIn, TapIn
+from ..schemas import (
+    BoundaryIn,
+    EpisodeIn,
+    Exudate,
+    Id,
+    Notes,
+    ObservationsIn,
+    PastDate,
+    PatientIn,
+    ProfileIn,
+    RecordIn,
+    TapIn,
+)
 from ..security import audit, check_image_signature, current_user, require
 from ..service import assessment_out, care_prompts, change_between, episode_out, indicators, reference
 
@@ -40,10 +64,46 @@ def decode_image(raw: bytes) -> np.ndarray:
         raise HTTPException(413, f"Photo is over {settings.max_upload_mb} MB.")
     if not (raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n"):
         raise HTTPException(415, "Upload a JPEG or PNG photo.")
-    img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+    # a tiny file can unpack to gigabytes, so read the size from its header before opening it
+    try:
+        w, h = PILImage.open(io.BytesIO(raw), formats=("JPEG", "PNG")).size
+    except PILImage.DecompressionBombError:
+        w = h = 10**6
+    except (OSError, ValueError, SyntaxError):
+        raise HTTPException(422, "This photo cannot be read, or is too small.") from None
+    if w * h > settings.max_megapixels * 1e6:
+        raise HTTPException(413, f"Photo is over {settings.max_megapixels:.0f} megapixels. Use a smaller one.")
+    try:
+        img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error:
+        img = None
     if img is None or min(img.shape[:2]) < 200 or max(img.shape[:2]) > 12000:
         raise HTTPException(422, "This photo cannot be read, or is too small.")
     return img
+
+
+def model_run(request: Request, db: Session = Depends(get_db)) -> None:
+    """Running the models is the most expensive thing a caller can ask for, so it is limited by address."""
+    hit(db, f"model:{visitor(request)}", settings.photos_per_visitor, 600)
+
+
+def room_for(db: Session, user: User, size: int) -> None:
+    """Keeps the public demo from filling the database."""
+    if not user.workspace.demo:
+        return
+    stored = select(func.coalesce(func.sum(func.length(Blob.data)), 0))
+    mine = (
+        select(Image.sha256)
+        .join(Assessment, Image.assessment_id == Assessment.id)
+        .join(Episode)
+        .join(Patient)
+        .where(Patient.workspace_id == user.workspace_id)
+    )
+    mb = 1024 * 1024
+    if db.scalar(stored.where(Blob.key.in_(mine))) + size > settings.demo_storage_mb * mb:
+        raise HTTPException(413, "This demo workspace is full. Start a new one.")
+    if db.scalar(stored) + size > settings.storage_mb * mb:
+        raise HTTPException(503, "The demo is short of space. Try again tomorrow.")
 
 
 def exif_date(raw: bytes) -> date | None:
@@ -103,7 +163,7 @@ def add_patient(body: PatientIn, db: Session = Depends(get_db), user: User = Dep
 
 @router.post("/patients/{pid}/episodes", status_code=201)
 def add_episode(
-    pid: int, body: EpisodeIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+    pid: Id, body: EpisodeIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
 ):
     p = owned(db, Patient, pid, user)
     e = Episode(patient_id=p.id, **body.model_dump())
@@ -115,22 +175,22 @@ def add_episode(
 
 
 @router.get("/episodes/{eid}")
-def episode(eid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def episode(eid: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     e = owned(db, Episode, eid, user)
     audit(db, user, "episode_viewed", f"episode:{eid}")
     db.commit()
     return episode_out(e, date.today())
 
 
-@router.post("/episodes/{eid}/assessments", status_code=201)
+@router.post("/episodes/{eid}/assessments", status_code=201, dependencies=[Depends(model_run)])
 def add_assessment(
-    eid: int,
+    eid: Id,
     photo: UploadFile = File(),
-    taken_on: date = Form(),
-    camera_date: date | None = Form(None),
+    taken_on: PastDate = Form(),
+    camera_date: PastDate | None = Form(None),
     exudate: Exudate = Form(),
     pain: int | None = Form(None, ge=0, le=10),
-    notes: str = Form("", max_length=2000),
+    notes: Notes = Form(""),
     db: Session = Depends(get_db),
     user: User = Depends(require("nurse", "specialist")),
 ):
@@ -175,6 +235,7 @@ def store_assessment(
 ) -> Assessment:
     """Re-encodes the photo, which also strips GPS and other EXIF data, then runs the evidence pipeline."""
     buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
+    room_for(db, user, len(buf))
     key = storage.put(db, buf)
     report, marker = quality.assess(img)
     hint = segment.suggest(img, marker.corners if marker else None, report["grade"] != "C")
@@ -201,8 +262,8 @@ def store_assessment(
     return a
 
 
-@router.post("/assessments/{aid}/outline")
-def outline(aid: int, tap: TapIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))):
+@router.post("/assessments/{aid}/outline", dependencies=[Depends(model_run)])
+def outline(aid: Id, tap: TapIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))):
     """Outlines the wound under a tap. It is only a suggestion: nothing is measured until the nurse saves it."""
     a = owned(db, Assessment, aid, user)
     if tap.x > a.image.width or tap.y > a.image.height:
@@ -225,7 +286,7 @@ def outline(aid: int, tap: TapIn, db: Session = Depends(get_db), user: User = De
 
 @router.put("/assessments/{aid}/boundary")
 def set_boundary(
-    aid: int, body: BoundaryIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+    aid: Id, body: BoundaryIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
 ):
     a = owned(db, Assessment, aid, user)
     apply_boundary(a, body.polygon, body.source)
@@ -266,7 +327,7 @@ def apply_boundary(a: Assessment, polygon: list, source: str) -> None:
 
 @router.put("/assessments/{aid}/observations")
 def set_observations(
-    aid: int, body: ObservationsIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+    aid: Id, body: ObservationsIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
 ):
     a = owned(db, Assessment, aid, user)
     a.signs, a.red_flags, a.vitals = body.signs, body.red_flags, body.vitals()
@@ -292,7 +353,7 @@ def nursing_options(_: User = Depends(current_user)):
 
 @router.put("/episodes/{eid}/profile")
 def set_profile(
-    eid: int, body: ProfileIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+    eid: Id, body: ProfileIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
 ):
     e = owned(db, Episode, eid, user)
     before, after = (e.profile or {}).get("category"), body.category
@@ -307,7 +368,7 @@ def set_profile(
 
 @router.put("/assessments/{aid}/record")
 def set_record(
-    aid: int, body: RecordIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
+    aid: Id, body: RecordIn, db: Session = Depends(get_db), user: User = Depends(require("nurse", "specialist"))
 ):
     a = owned(db, Assessment, aid, user)
     a.bed, a.care = body.bed.model_dump(mode="json"), body.care.model_dump(mode="json")
@@ -317,7 +378,7 @@ def set_record(
 
 
 @router.get("/assessments/{aid}/patient-note")
-def patient_note(aid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def patient_note(aid: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """A page to hand to the patient, built only from what was recorded."""
     a = owned(db, Assessment, aid, user)
     e = a.episode
@@ -346,7 +407,7 @@ def safety_options():
 
 
 @router.get("/assessments/{aid}/handover")
-def sbar(aid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def sbar(aid: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     a = owned(db, Assessment, aid, user)
     audit(db, user, "handover_created", f"assessment:{aid}")
     db.commit()
@@ -356,7 +417,7 @@ def sbar(aid: int, db: Session = Depends(get_db), user: User = Depends(current_u
 
 
 @router.get("/compare/{first}/{second}")
-def compare_two(first: int, second: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def compare_two(first: Id, second: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     a, b = sorted((owned(db, Assessment, first, user), owned(db, Assessment, second, user)), key=lambda x: x.taken_on)
     if a.episode_id != b.episode_id:
         raise HTTPException(422, "Both photos must be of the same wound.")
@@ -368,7 +429,7 @@ def compare_two(first: int, second: int, db: Session = Depends(get_db), user: Us
 
 
 @router.get("/images/{iid}")
-def image(iid: int, exp: int, sig: str, db: Session = Depends(get_db)):
+def image(iid: Id, exp: int, sig: str, db: Session = Depends(get_db)):
     check_image_signature(iid, exp, sig)
     row = db.get(Image, iid)
     data = storage.get(db, row.sha256) if row else None
@@ -378,7 +439,7 @@ def image(iid: int, exp: int, sig: str, db: Session = Depends(get_db)):
 
 
 @router.get("/episodes/{eid}/summary.md", response_class=PlainTextResponse)
-def summary(eid: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+def summary(eid: Id, db: Session = Depends(get_db), user: User = Depends(current_user)):
     e = owned(db, Episode, eid, user)
     d = episode_out(e, date.today())
     lines = [
