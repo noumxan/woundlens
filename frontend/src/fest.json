@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "true": [5.0, 5.0],
+    "truth": "same",
+    "app": "uncertain",
+    "p_smaller": 0.542,
+    "measured": [5.3, 5.2],
+    "reasons": ["Taken from very different distances (1.4x)."]
+  },
+  {
+    "id": 2,
+    "true": [7.5, 4.2],
+    "truth": "smaller",
+    "app": "smaller",
+    "p_smaller": 1.0,
+    "measured": [7.6, 4.3],
+    "reasons": ["Taken from very different distances (1.4x)."]
+  },
+  {
+    "id": 3,
+    "true": [4.6, 6.6],
+    "truth": "larger",
+    "app": "larger",
+    "p_smaller": 0.0,
+    "measured": [4.6, 6.6],
+    "reasons": ["Taken from very different distances (1.4x)."]
+  },
+  {
+    "id": 4,
+    "true": [6.5, 4.6],
+    "truth": "smaller",
+    "app": "retake",
+    "p_smaller": null,
+    "measured": [6.6, null],
+    "reasons": ["One photo has no scale marker, so sizes cannot be matched."]
+  },
+  {
+    "id": 5,
+    "true": [8.0, 7.7],
+    "truth": "same",
+    "app": "uncertain",
+    "p_smaller": 0.646,
+    "measured": [8.2, 7.8],
+    "reasons": ["Camera angle differs by 14 degrees."]
+  },
+  {
+    "id": 6,
+    "true": [9.0, 5.6],
+    "truth": "smaller",
+    "app": "smaller",
+    "p_smaller": 1.0,
+    "measured": [9.4, 5.8],
+    "reasons": []
+  }
+]

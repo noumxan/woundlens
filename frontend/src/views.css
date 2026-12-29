@@ -1870,3 +1870,54 @@ i.epithelial {
 .cards .bar a:last-child {
   margin-left: auto;
 }
+
+/* stall game */
+.visit.fest main {
+  max-width: 1080px;
+}
+.fest .bar a:last-child {
+  margin-left: auto;
+}
+.fest .pair {
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.fest .pair img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+}
+.fest figure {
+  margin: 0;
+}
+.fest figcaption {
+  margin-top: 8px;
+}
+.fest .picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.fest .picks .btn {
+  min-height: 64px;
+}
+.fest .reveal {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.fest .verdict-line {
+  font: 560 22px/1.3 var(--display);
+  color: var(--blue);
+}
+@media (max-width: 560px) {
+  .fest .pair {
+    gap: 8px;
+  }
+  .fest .picks {
+    grid-template-columns: 1fr;
+  }
+}

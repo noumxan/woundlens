@@ -1,5 +1,5 @@
 // Keeps the app's own files so it opens with a weak signal. Photos and records are never kept here.
-const CACHE = 'woundlens-1'
+const CACHE = 'woundlens-2'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) =>
   e.waitUntil(
@@ -13,7 +13,8 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return
   const page = e.request.mode === 'navigate'
-  if (!page && !u.pathname.includes('/assets/')) return
+  const picture = /\/(fest|samples)\/.+\.jpg$/.test(u.pathname)
+  if (!page && !picture && !u.pathname.includes('/assets/')) return
   const fresh = () =>
     fetch(e.request).then((r) => {
       if (r.ok) {
@@ -23,5 +24,5 @@ self.addEventListener('fetch', (e) => {
       return r
     })
   // files in /assets have a new name whenever they change, so a kept copy is always right
-  e.respondWith(page ? fresh().catch(() => caches.match(e.request)) : caches.match(e.request).then((r) => r || fresh()))
+  e.respondWith(page || picture ? fresh().catch(() => caches.match(e.request)) : caches.match(e.request).then((r) => r || fresh()))
 })

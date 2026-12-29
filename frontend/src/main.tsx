@@ -20,6 +20,7 @@ const Try = lazy(() => import('./pages/Try'))
 const Study = lazy(() => import('./pages/Study'))
 const Test = lazy(() => import('./pages/Test'))
 const Cards = lazy(() => import('./pages/Cards'))
+const Fest = lazy(() => import('./pages/Fest'))
 const Glass = lazy(() => import('./pages/Glass'))
 
 // inside an embedded preview the address bar is not ours, so keep the route in memory
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/study" element={<Study />} />
             <Route path="/test" element={<Test />} />
             <Route path="/cards" element={<Cards />} />
+            <Route path="/fest" element={<Fest />} />
             <Route path="/glass" element={<Glass />} />
             <Route path="/visit/:id" element={<Visit />} />
             <Route element={<Shell />}>
